@@ -33,7 +33,9 @@ The metadata provides: name **Groceryslim**, summary and description,
 **license AGPL-3.0-or-later**, developer *Groceryslim contributors*, app icon,
 category *Office*, keywords, homepage/bugtracker URLs, release 0.1.0 and two
 screenshots (stored in the repo under `packaging/screenshots/` and referenced
-by URL). It declares both installed desktop entries
+by URL). The screenshots are real captures of the desktop apps with synthetic
+demo products and expirations (`capture_screenshots.py`, run under Xvfb). It
+declares both installed desktop entries
 (`groceryslim-inventory.desktop`, `groceryslim-spoilage.desktop`) as
 launchables.
 
@@ -54,7 +56,8 @@ Validate/deploy helpers:
 
 ```bash
 python3 packaging/icons/gen_icons.py             # regenerate all icons (+ suite icon)
-python3 packaging/screenshots/gen_screenshots.py # regenerate store screenshots
+xvfb-run -a -s "-screen 0 1600x1000x24" \
+  python3 packaging/screenshots/capture_screenshots.py  # recapture real app screenshots
 appstreamcli validate --no-net packaging/metainfo/io.github.punkmaxxx.groceryslim.metainfo.xml
 ```
 

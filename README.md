@@ -136,7 +136,8 @@ sudo apt install ./dist/groceryslim_0.1.0_all.deb
 - **App store listing (AppStream):** the package installs an AppStream
   metainfo file under `/usr/share/metainfo/` (see `packaging/metainfo/`) with
   name, description, AGPL-3.0-or-later license, developer, suite icon,
-  categories, keywords and two screenshots (`packaging/screenshots/`), so
+  categories, keywords and two screenshots captured from the real desktop
+  apps with synthetic demo data (`packaging/screenshots/`), so
   software centers that index AppStream metadata (GNOME Software / Discover /
   App Center with the app coming from a repository) show a proper listing.
   Note: Ubuntu App Center's **local-file `.deb` preview ignores embedded
