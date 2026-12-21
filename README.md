@@ -1,0 +1,139 @@
+# Groceryslim — barcode scanner + spoilage tracker (no POS integration)
+
+Groceryslim is the lightweight, POS-free edition of the Grocery Suite: just
+the **barcode scanner / inventory app** and the **spoilage tracker** (desktop
+apps and their web apps). It relies solely on the SQLite database the store
+builds or imports itself — there is no point-of-sale integration of any kind.
+
+This repository is a **generated, sanitized snapshot** of the two upstream
+repos, with no databases, no store inventory data and no personal identifiers.
+It is licensed under the GNU Affero General Public License v3.0 or later.
+
+| Path | Source repo | What it is |
+|---|---|---|
+| `apps/barcode-inventory/` | `barcode-inventory` | Barcode scanner + inventory app: Tk GUI (`scanner_app.py`), CLI (`barcode_scanner.py`), per-aisle SQLite databases, online product lookup, data-quality tools, optional cloud-sync / workflow modules (disabled unless configured) |
+| `apps/spoilage-tracker/` | `spoilage-tracker` | Expiry-date & incoming-stock tracker: Tk GUI (`spoilage_app.py`), CLI (`spoilage_cli.py`), expiring reports, email, optional cloud backup |
+| `apps/spoilage-tracker/web/` | `spoilage-tracker` (`web/`) | Cloudflare Worker + D1 + PWA web apps (`/spoilage/`, `/inventory/`, landing page) — deploy only if you want the cloud edition |
+
+The two app directories sit side by side exactly as they did as separate
+checkouts, so `spoilage-tracker` finds `../barcode-inventory/databases`
+unchanged.
+
+**Deliberately not included:** `copos-sim` and `copos-bridge` (the CoPOS
+terminal simulator and the inventory ↔ CoPOS translation/import/export tools).
+The store's own database — built with the scanner or imported by the store —
+is the only data source; nothing here talks to a POS.
+
+> Note: because `apps/spoilage-tracker/web/` is a snapshot of the upstream
+> `web/` folder, it still contains the upstream `/co-pos/` web pages and API
+> routes that wrap the excluded CoPOS tools. They are not part of this
+> edition's feature set and can be stripped in a later POS-free cleanup pass;
+> no store data is sent anywhere by them.
+
+## Keeping this repo in sync while developing the individual repos
+
+Your two individual repos remain the source of truth — keep developing them as
+usual, then run from this repo root:
+
+```bash
+python3 scripts/sync_from_upstream.py          # sync tracked files + audit
+python3 scripts/sync_from_upstream.py --check  # CI/drift check, writes nothing
+```
+
+The sync reads each upstream's *tracked* files at its **committed HEAD**
+(`git ls-files`, content via `git show HEAD:<file>`), copies them into
+`apps/<name>/`, applies the exclusion and redaction rules in
+`scripts/sync_rules.json`, injects the shared `LICENSE` into both snapshots,
+removes files that were synced before but are gone upstream, refreshes
+`upstream.lock.json` and `.sync-manifest.json`, then runs the audit. Uncommitted
+work-in-progress edits and untracked files stay out of the snapshot so it is
+reproducible and always testable — commit your work in the individual repos
+first, then sync. (Pass `--worktree` if you deliberately want uncommitted edits
+included.) By default the repos are expected as siblings
+(`../barcode-inventory`, `../spoilage-tracker`); use `--source-root <dir>`
+elsewhere.
+
+**Rule:** never make a real app-code change only inside `apps/…` — the next
+sync overwrites it from upstream. Make app changes in the individual repos;
+put monorepo-only work (future `suite/` hub, packaging and installer files)
+outside `apps/` or in overlay files not listed in `.sync-manifest.json` (such
+as the clean `apps/spoilage-tracker/web/README.md`).
+
+## What gets stripped on every sync
+
+- **Excluded paths:** internal dev logs (`HANDOFF.md`), the upstream cloud
+  deployment diary (`web/README.md`, replaced here by a short clean README),
+  `node_modules`, `backups/`, `databases/`, `seed.sql`, all database /
+  spreadsheet files (`*.db*`, `*.sqlite*`, `*.xlsx` except the synthetic web
+  test fixture), and every real config/secret file (`.env`,
+  `.brevo-api-key`, `.cloudflare-dns-token`, `cloud-sync.json`,
+  `spoilage-mail.json`, `spoilage-sync.json`, `workflow-session.json`,
+  `copos-mapping.json`). The `*.example.json` templates are kept.
+- **Redactions** (`scripts/sync_rules.json`): the author's email, username,
+  personal domain and GitHub handle become placeholders; deployment UUIDs
+  become `REDACTED-DEPLOYMENT-ID`; the old project/brand name and store aisle
+  name become generic; service/cache names are renamed to `spoilage-tracker*`.
+- **Placeholder hosts use `.invalid` (RFC 2606)** so they can never resolve.
+  The default cloud/workflow URLs in `cloud_sync.py` and `workflow_client.py`
+  point to `https://store.example.invalid`, so an unconfigured local-only
+  install never calls anyone's deployment.
+- `wrangler.toml` is generated from `templates/wrangler.toml`: no custom
+  domain routes, `workers_dev = true`, placeholder D1 ids.
+
+Audit standalone any time: `python3 scripts/audit_clean.py` (exit 1 on any
+identifier, data file or secret).
+
+## Quick start (local, no cloud)
+
+Requires Python 3.10+ with Tkinter (`python3-tk` on Debian/Ubuntu). No pip
+packages are needed.
+
+```bash
+cd apps/barcode-inventory
+python3 scanner_app.py            # Tk inventory scanner GUI (or barcode_scanner.py for CLI)
+
+cd ../spoilage-tracker
+python3 spoilage_app.py           # Tk spoilage tracker GUI (finds ../barcode-inventory/databases)
+```
+
+A wireless HID barcode reader acts as a keyboard — no drivers. Databases are
+plain SQLite files created/imported by the store in
+`apps/barcode-inventory/databases/`. Import an existing catalog (or start
+scanning), and the spoilage tracker picks those databases up automatically as
+its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
+
+## Verification of this snapshot
+
+```bash
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 149 tests
+(cd apps/spoilage-tracker   && python3 -m unittest test_spoilage)               # 39 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                   # 84 tests
+```
+
+All three suites pass in the snapshot after sanitization. GUI tests need a
+display (`xvfb-run -a` headless).
+
+## License
+
+This repository is free software under the **GNU Affero General Public License
+v3.0 or later** (`AGPL-3.0-or-later`). The full text is in [`LICENSE`](LICENSE);
+the same file is copied into each `apps/<name>/LICENSE` snapshot.
+
+- Free to use, copy, modify, self-host and redistribute — no fee, no
+  permission needed, no restriction on commercial use.
+- If you distribute a modified version, or let other people use a modified
+  version over a network (relevant to the web apps), you must make the modified
+  source available under the same license (AGPL §13).
+- No warranty. Published releases stay under the AGPL — nobody who receives a
+  copy can close it or relicense it.
+
+Third-party assets under `apps/spoilage-tracker/web/public/vendor/` are
+MIT-licensed by their authors (see the `LICENSE-*.txt` files there).
+
+## Next steps
+
+Phase 0 packaging code work is next: a relocatable data-root/config helper
+(`suite/`) with env wiring into both apps, a read-only-app-dir smoke test, and
+a POS-free `wrangler.toml` deploy path; then the Linux installer (PyInstaller
++ AppImage/`.deb`) and first-run wizard. See the packaging research notes in
+the parent workspace for the full plan.
