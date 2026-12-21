@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb84c"/>
+      <stop offset="1" stop-color="#e87a00"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <rect x="54" y="54" width="916" height="916" rx="174" fill="none" stroke="#ffffff" stroke-opacity="0.13" stroke-width="10"/>
+  <circle cx="500" cy="492" r="248" fill="none" stroke="#ffffff" stroke-width="52"/>
+  <line x1="500" y1="492" x2="500" y2="342" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+  <line x1="500" y1="492" x2="618" y2="568" stroke="#ffffff" stroke-width="48" stroke-linecap="round"/>
+  <circle cx="500" cy="492" r="42" fill="#ffffff"/>
+  <circle cx="744" cy="752" r="104" fill="#ffffff"/>
+  <polygon points="709, 804 718, 804 728, 802 736, 800 744, 796 752, 792 759, 787 765, 781 771, 775 776, 768 780, 760 783, 752 785, 744 787, 736 787, 727 787, 718 785, 709 783, 701 779, 692 770, 692 760, 694 752, 696 744, 700 736, 704 729, 709 723, 715 717, 721 712, 728 708, 736 705, 744 703, 752 701, 760 701, 769 701, 778 703, 787 705, 795" fill="#34c759"/>
+  <line x1="765" y1="714" x2="723" y2="782" stroke="#ffffff" stroke-width="6"/>
+</svg>

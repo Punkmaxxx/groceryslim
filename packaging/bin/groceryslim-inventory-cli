@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+LIB="${GROCERYSLIM_LIB:-/usr/lib/groceryslim}"
+exec "${GROCERYSLIM_PYTHON:-python3}" "$LIB/launcher.py" run inventory --cli "$@"

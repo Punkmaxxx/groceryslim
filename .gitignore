@@ -1,3 +1,8 @@
+# Packaging outputs
+dist/
+packaging/.build/
+packaging/icons/__pycache__/
+
 # Python
 __pycache__/
 *.pyc

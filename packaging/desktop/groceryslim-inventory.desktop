@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Barcode Inventory
+Comment=Scan barcodes and build your store's aisle databases (Groceryslim)
+Exec=groceryslim-inventory
+Icon=groceryslim-inventory
+Terminal=false
+Categories=Office;Database;
+StartupNotify=true
+Keywords=barcode;inventory;scanner;upc;ean;groceryslim;

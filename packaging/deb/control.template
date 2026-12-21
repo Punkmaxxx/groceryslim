@@ -1,0 +1,24 @@
+Package: groceryslim
+Version: __VERSION__
+Architecture: all
+Maintainer: Punkmaxxx <Punkmaxxx@users.noreply.github.com>
+Installed-Size: __INSTALLED_SIZE__
+Depends: python3 (>= 3.10), python3-tk
+Section: misc
+Priority: optional
+Homepage: https://github.com/Punkmaxxx/groceryslim
+Description: POS-free barcode inventory and spoilage tracking for small co-ops
+ Groceryslim bundles two local-first Python/Tk desktop apps that share one
+ store-owned SQLite catalogue:
+ .
+  * Barcode Inventory - scan UPC/EAN codes with any HID barcode reader into
+    labeled per-aisle databases, with online product lookup and exports.
+  * Spoilage Tracker - log expiration dates and incoming stock against that
+    catalogue, with expiring reports, CSV/JSON export and optional email.
+ .
+ There is no point-of-sale integration. A small launcher prepares a per-user
+ data directory on first start and refreshes application files on upgrades
+ while keeping your databases and settings untouched.
+ .
+ The source of the optional web edition (Cloudflare Worker + D1) is included
+ under /opt/groceryslim/apps/spoilage-tracker/web for separate deployment.

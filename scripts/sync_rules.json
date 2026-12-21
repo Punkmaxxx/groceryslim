@@ -239,7 +239,12 @@
       "scripts/sync_rules.json",
       "upstream.lock.json",
       ".sync-manifest.json",
-      "apps/spoilage-tracker/web/public/vendor/"
+      "apps/spoilage-tracker/web/public/vendor/",
+      "dist/",
+      "packaging/.build/",
+      "packaging/deb/control.template",
+      "packaging/deb/changelog",
+      "packaging/deb/copyright"
     ]
   },
   "exclude_globs": [

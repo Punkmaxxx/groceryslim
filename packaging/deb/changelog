@@ -1,0 +1,11 @@
+groceryslim (0.1.0) unstable; urgency=low
+
+  * Initial Debian package for the Groceryslim POS-free inventory and spoilage
+    tracking desktop edition.
+  * Installs Barcode Inventory and Spoilage Tracker with desktop entries and
+    application icons.
+  * Adds a per-user first-run launcher that prepares the data folder
+    (~/.local/share/groceryslim) and keeps databases and settings across
+    package upgrades.
+
+ -- Punkmaxxx <Punkmaxxx@users.noreply.github.com>  Mon, 21 Dec 2026 16:00:00 -0500

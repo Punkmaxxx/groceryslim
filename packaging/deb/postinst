@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "configure" ]; then
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications || true
+  fi
+  if command -v gtk-update-icon-cache >/dev/null 2>&1 && [ -d /usr/share/icons/hicolor ]; then
+    gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
+  fi
+  cat <<'EOF'
+Groceryslim installed.
+
+Launch "Barcode Inventory" or "Spoilage Tracker" from your applications menu,
+or run `groceryslim-setup` in a terminal to prepare your per-user data folder.
+
+Command-line tools: groceryslim-inventory-cli, groceryslim-spoilage-cli
+EOF
+fi
+
+exit 0

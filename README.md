@@ -102,6 +102,38 @@ as the clean `apps/spoilage-tracker/web/README.md`).
 Audit standalone any time: `python3 scripts/audit_clean.py` (exit 1 on any
 identifier, data file or secret).
 
+## Linux `.deb` package (desktop edition)
+
+`packaging/` builds a self-contained Debian/Ubuntu package for the desktop
+edition — apps, launcher, menu entries and icons:
+
+```bash
+packaging/build_deb.sh                        # -> dist/groceryslim_0.1.0_all.deb
+sudo apt install ./dist/groceryslim_0.1.0_all.deb
+```
+
+`packaging/build_deb.sh --install` builds and installs in one step (needs
+`dpkg-deb`, from the standard Debian tooling; optional `desktop-file-validate`).
+
+- **Depends:** `python3 (>= 3.10)`, `python3-tk`.
+- **Installed:** sources under `/opt/groceryslim/apps/`; launcher and commands
+  under `/usr/lib/groceryslim/` and `/usr/bin/` (`groceryslim-inventory`,
+  `groceryslim-spoilage`, `groceryslim-inventory-cli`,
+  `groceryslim-spoilage-cli`, `groceryslim-setup`); application-menu entries
+  **Barcode Inventory** and **Spoilage Tracker**; icons in
+  `/usr/share/icons/hicolor/` (16–256 px PNG + SVG); docs in
+  `/usr/share/doc/groceryslim/`.
+- **First start:** the launcher copies the app sources into a writable
+  per-user folder (`~/.local/share/groceryslim/apps/...`), creates the aisle
+  databases folder there, and never overwrites your databases, backups or
+  local config files when the package is upgraded. Full guide:
+  `packaging/README.md`.
+- **Icons:** generated from `packaging/icons/gen_icons.py` (Pillow) into
+  `packaging/icons/png/<size>/` and `packaging/icons/svg/` — blue barcode tile
+  for Barcode Inventory, amber clock + fresh-leaf tile for Spoilage Tracker.
+- **Testing overrides:** `GROCERYSLIM_APP_SRC` (install tree),
+  `GROCERYSLIM_DATA` (per-user data dir) and `GROCERYSLIM_LIB` (launcher dir).
+
 ## Quick start (local, no cloud)
 
 Requires Python 3.10+ with Tkinter (`python3-tk` on Debian/Ubuntu). No pip

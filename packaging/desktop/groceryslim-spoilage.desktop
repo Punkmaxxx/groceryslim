@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Spoilage Tracker
+Comment=Log expiration dates and incoming stock (Groceryslim)
+Exec=groceryslim-spoilage
+Icon=groceryslim-spoilage
+Terminal=false
+Categories=Office;Database;Calendar;
+StartupNotify=true
+Keywords=expiry;expiration;spoilage;stock;groceryslim;
