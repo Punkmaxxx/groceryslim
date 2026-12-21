@@ -20,9 +20,12 @@ checkouts, so `spoilage-tracker` finds `../barcode-inventory/databases`
 unchanged.
 
 **Deliberately not included:** `copos-sim` and `copos-bridge` (the CoPOS
-terminal simulator and the inventory ↔ CoPOS translation/import/export tools).
-The store's own database — built with the scanner or imported by the store —
-is the only data source; nothing here talks to a POS.
+terminal simulator and the inventory ↔ CoPOS translation/import/export tools),
+and the later upstream **“Populate from CoPOS…”** feature (desktop dialog and
+web lookup modal) is stripped from the snapshot by the `strip_changes` rules
+in `scripts/sync_rules.json`. The store's own database — built with the scanner
+or imported by the store — is the only data source; nothing here talks to a
+POS.
 
 > Note: because `apps/spoilage-tracker/web/` is a snapshot of the upstream
 > `web/` folder, it still contains the upstream `/co-pos/` web pages and API

@@ -119,6 +119,20 @@
       "dest": "LICENSE"
     }
   ],
+  "strip_changes": {
+    "barcode-inventory": [
+      {
+        "commit": "e21d2ba",
+        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' desktop dialog"
+      }
+    ],
+    "spoilage-tracker": [
+      {
+        "commit": "63b916b",
+        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal"
+      }
+    ]
+  },
   "audit": {
     "forbidden_text": [
       "punkmaxx",
