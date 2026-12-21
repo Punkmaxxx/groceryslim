@@ -55,7 +55,6 @@ test("site access log logs authenticated page loads and logins with request meta
   const d1 = makeD1(); schema(d1); const env = { DB: d1 };
   assert.equal(pageLabelForPath("/inventory/"), "Barcode Inventory");
   assert.equal(pageLabelForPath("/spoilage/"), "Spoilage Tracker");
-  assert.equal(pageLabelForPath("/co-pos/bridge/"), "CoPOS Bridge");
   assert.equal(pageLabelForPath("/assets/foo.js"), "");
   const req = new Request("https://example.test/inventory/", {
     headers: { "User-Agent": "TestBrowser/1.0", "CF-Connecting-IP": "203.0.113.9", "X-Device": "desk-1" },

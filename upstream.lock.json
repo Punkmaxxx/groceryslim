@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T20:22:26+00:00",
+  "generated_at": "2026-12-21T20:45:08+00:00",
   "generated_by": "scripts/sync_from_upstream.py",
   "note": "Commit/dirty state of each upstream repo when the snapshots in apps/ were produced.",
   "snapshot_source": "head",
   "upstreams": {
     "barcode-inventory": {
-      "commit": "e21d2ba468a9784121d03cda5387824b2e3e27cd",
+      "commit": "6408d205bc94dc1287e52ee138739edf91357834",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
@@ -18,6 +18,7 @@
           "commit": "e21d2ba468",
           "subject": "Add desktop Populate from CoPOS dialog + offline copos-sim fallback + docs",
           "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' desktop dialog",
+          "mode": "reverse-3way",
           "paths_reverted": [
             "README.md",
             "scanner_app.py",
@@ -33,48 +34,43 @@
         "rule_hits": [
           {
             "index": 0,
-            "count": 12
+            "count": 8
           },
           {
             "index": 1,
-            "count": 2
+            "count": 1
           }
         ],
-        "total": 14
+        "total": 9
       },
       "source": "../barcode-inventory",
       "dest": "apps/barcode-inventory"
     },
     "spoilage-tracker": {
-      "commit": "63b916b5f31da31cb4c46869c303abbe7f86ee9b",
+      "commit": "00e39f1f0b557b42c52f09422c2a031426926dd8",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
-      "tracked_files": 116,
-      "synced_files": 110,
-      "excluded_files": 2,
+      "tracked_files": 118,
+      "synced_files": 92,
+      "excluded_files": 24,
       "snapshot_source": "head",
       "stripped_changes": [
         {
           "commit": "63b916b5f3",
           "subject": "Add Populate from CoPOS targeted per-UPC lookup + web inventory modal",
           "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal",
+          "mode": "reverse-3way",
           "paths_reverted": [
             "README.md",
-            "web/public/co-pos/lib/plan.js",
             "web/public/inventory/app.js",
             "web/public/inventory/index.html",
-            "web/public/sw.js",
-            "web/src/copos_bridge.js",
-            "web/src/copos_sim.js",
             "web/src/index.js",
             "workflow_client.py"
           ],
           "paths_dropped": [
             "web/public/inventory/copos-populate.css",
-            "web/public/inventory/copos-populate.js",
-            "web/src/copos_lookup.js",
-            "web/tests/copos-lookup.test.mjs"
+            "web/public/inventory/copos-populate.js"
           ]
         }
       ],
@@ -82,31 +78,31 @@
         "rule_hits": [
           {
             "index": 0,
-            "count": 6
+            "count": 4
           },
           {
             "index": 1,
-            "count": 39
+            "count": 21
           },
           {
             "index": 2,
-            "count": 4
+            "count": 2
           },
           {
             "index": 3,
-            "count": 4
+            "count": 1
           },
           {
             "index": 4,
-            "count": 41
+            "count": 21
           },
           {
             "index": 5,
-            "count": 2
+            "count": 1
           },
           {
             "index": 6,
-            "count": 2
+            "count": 1
           },
           {
             "index": 7,
@@ -114,22 +110,58 @@
           },
           {
             "index": 8,
-            "count": 13
+            "count": 4
           },
           {
             "index": 9,
-            "count": 1
+            "count": 3
           },
           {
             "index": 10,
-            "count": 2
+            "count": 3
           },
           {
             "index": 11,
+            "count": 3
+          },
+          {
+            "index": 12,
+            "count": 3
+          },
+          {
+            "index": 13,
+            "count": 2
+          },
+          {
+            "index": 14,
+            "count": 1
+          },
+          {
+            "index": 15,
+            "count": 6
+          },
+          {
+            "index": 16,
+            "count": 2
+          },
+          {
+            "index": 17,
+            "count": 2
+          },
+          {
+            "index": 18,
+            "count": 2
+          },
+          {
+            "index": 19,
+            "count": 1
+          },
+          {
+            "index": 20,
             "count": 1
           }
         ],
-        "total": 117
+        "total": 86
       },
       "source": "../spoilage-tracker",
       "dest": "apps/spoilage-tracker"

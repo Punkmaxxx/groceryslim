@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Barcode Inventory">
-  <title>Barcode Inventory — Spoilage Tracker</title>
+  <title>Barcode Inventory — Groceryslim</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="/workflow.css">
   <link rel="stylesheet" href="/price-batches.css">
@@ -22,7 +22,7 @@
     <form id="loginForm" class="login-card card">
       <h1>Barcode Inventory</h1>
       <p class="sub">Scan products into labeled aisle databases</p>
-      <p class="nav-links"><a href="/">Home</a> · <a href="/spoilage/">Spoilage Tracker →</a> · <a href="/co-pos/">CoPOS area →</a></p>
+      <p class="nav-links"><a href="/">Groceryslim</a> · <a href="/spoilage/">Spoilage Tracker →</a></p>
       <label for="loginUsername">Username</label>
       <input id="loginUsername" type="text" autocomplete="username"
              autocapitalize="none" spellcheck="false" placeholder="Username (e.g. Zack)" required>
@@ -49,7 +49,7 @@
     <div id="offlineBanner" class="offline-banner hidden">Offline — using this device's local backup copy. Changes are saved locally and will sync when the connection returns.</div>
     <header class="header">
       <div>
-        <div class="app-nav"><a href="/">← Home</a><a href="/spoilage/">Spoilage Tracker →</a><a href="/co-pos/">CoPOS area →</a></div>
+        <div class="app-nav"><a href="/">← Groceryslim</a><a href="/spoilage/">Spoilage Tracker →</a></div>
         <h1>Barcode Inventory</h1>
         <p class="sub">Scan products into labeled aisle databases</p>
       </div>
@@ -197,6 +197,10 @@
           <label class="span-2 check-field">
             <input id="pfDiscontinued" type="checkbox">
             <span>Discontinued / no longer available — keep in database (uncheck if it becomes available again)</span>
+          </label>
+          <label class="span-2 check-field">
+            <input id="pfManuallyPopulated" type="checkbox">
+            <span>Manually populated — hide the Found / Not found highlight for this product in the main table</span>
           </label>
           <div id="pfStockWarning" class="stock-warning hidden" role="alert"></div>
           <label class="span-2">Allergens

@@ -10,12 +10,6 @@ const PAGE_LABELS = {
   "/inventory/index.html": "Barcode Inventory",
   "/spoilage/": "Spoilage Tracker",
   "/spoilage/index.html": "Spoilage Tracker",
-  "/co-pos/": "CoPOS area",
-  "/co-pos/index.html": "CoPOS area",
-  "/co-pos/sim/": "CoPOS Simulator",
-  "/co-pos/sim/index.html": "CoPOS Simulator",
-  "/co-pos/bridge/": "CoPOS Bridge",
-  "/co-pos/bridge/index.html": "CoPOS Bridge",
 };
 
 export function pageLabelForPath(pathname) {

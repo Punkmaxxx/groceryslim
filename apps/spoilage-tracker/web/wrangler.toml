@@ -27,14 +27,9 @@ RED_FLAG_UNITS = "12"
 DAILY_EMAIL_FROM = "Spoilage Tracker <spoilage@store.example.invalid>"
 DAILY_EMAIL_SUBJECT_PREFIX = "Spoilage report"
 
-# After `npx wrangler d1 create <store>-db`, paste the returned database_id here.
+# Groceryslim needs a single database (no CoPOS database / binding).
+# After `npx wrangler d1 create groceryslim-db`, paste the returned database_id here.
 [[d1_databases]]
 binding = "DB"
-database_name = "spoilage-tracker-db"
+database_name = "groceryslim-db"
 database_id = "REPLACE_WITH_MAIN_D1_DATABASE_ID"
-
-# Dedicated CoPOS simulator/bridge database — separate from inventory/spoilage.
-[[d1_databases]]
-binding = "COPOS_DB"
-database_name = "copos-tracker-db"
-database_id = "REPLACE_WITH_COPOS_D1_DATABASE_ID"

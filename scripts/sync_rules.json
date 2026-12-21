@@ -45,7 +45,6 @@
     "web/README.md"
   ],
   "allow_binary_exact": [
-    "web/tests/fixtures/copos-itemdb.xlsx",
     "web/public/vendor/zxing_reader.wasm"
   ],
   "redactions": [
@@ -108,10 +107,53 @@
     [
       "No license file[^.]*\\.\\s+All rights reserved by the\\s+author unless a\\s+license\\s+is added\\.",
       "Licensed under the GNU Affero General Public License (AGPL) v3.0 or later — see the root LICENSE file."
+    ],
+    [
+      " · <a href=\"/co-pos/\">CoPOS area →</a>",
+      ""
+    ],
+    [
+      "<a href=\"/co-pos/\">CoPOS area →</a>",
+      ""
+    ],
+    [
+      "<p class=\"nav-links\"><a href=\"/\">Home</a>",
+      "<p class=\"nav-links\"><a href=\"/\">Groceryslim</a>"
+    ],
+    [
+      "<div class=\"app-nav\"><a href=\"/\">← Home</a>",
+      "<div class=\"app-nav\"><a href=\"/\">← Groceryslim</a>"
+    ],
+    [
+      "<title>Spoilage Tracker</title>",
+      "<title>Spoilage Tracker — Groceryslim</title>"
+    ],
+    [
+      "<title>Barcode Inventory — Spoilage Tracker</title>",
+      "<title>Barcode Inventory — Groceryslim</title>"
+    ],
+    [
+      "import \\* as coposSim from \"\\./copos_sim\\.js\";\\nimport \\* as coposBridge from \"\\./copos_bridge\\.js\";\\n",
+      ""
+    ],
+    [
+      "\\n  // --- CoPOS simulator \\+ bridge \\(/co-pos area\\) -+\\n  if \\(path\\.startsWith\\(\"/api/copos/\"\\)\\) \\{[\\s\\S]*?\\n  \\}\\n",
+      ""
+    ],
+    [
+      "  \"/co-pos/[^\\n]*\\n",
+      ""
+    ],
+    [
+      "  assert\\.equal\\(pageLabelForPath\\(\"/co-pos/bridge/\"\\), \"CoPOS Bridge\"\\);\\n",
+      ""
     ]
   ],
   "file_overrides": {
-    "web/wrangler.toml": "templates/wrangler.toml"
+    "web/wrangler.toml": "templates/wrangler.toml",
+    "web/public/index.html": "slim-web/public/index.html",
+    "web/public/landing.css": "slim-web/public/landing.css",
+    "web/public/sw.js": "slim-web/public/sw.js"
   },
   "inject_files": [
     {
@@ -123,13 +165,20 @@
     "barcode-inventory": [
       {
         "commit": "e21d2ba",
-        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' desktop dialog"
+        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' desktop dialog",
+        "resolutions": {
+          "README.md": "strip-resolutions/barcode-inventory/README.md",
+          "test_inventory.py": "strip-resolutions/barcode-inventory/test_inventory.py"
+        }
       }
     ],
     "spoilage-tracker": [
       {
         "commit": "63b916b",
-        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal"
+        "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal",
+        "resolutions": {
+          "README.md": "strip-resolutions/spoilage-tracker/README.md"
+        }
       }
     ]
   },
@@ -175,7 +224,6 @@
       "__pycache__"
     ],
     "allow_binary_exact": [
-      "spoilage-tracker/web/tests/fixtures/copos-itemdb.xlsx",
       "spoilage-tracker/web/public/vendor/zxing_reader.wasm"
     ],
     "email_allow_regex": [
@@ -193,5 +241,13 @@
       ".sync-manifest.json",
       "apps/spoilage-tracker/web/public/vendor/"
     ]
-  }
+  },
+  "exclude_globs": [
+    "web/public/co-pos/*",
+    "web/src/copos_*.js",
+    "web/tests/copos*.test.mjs",
+    "web/migrations/0010_copos.sql",
+    "web/migrations/0012_drop_copos_from_main.sql",
+    "web/tests/fixtures/copos-itemdb.xlsx"
+  ]
 }

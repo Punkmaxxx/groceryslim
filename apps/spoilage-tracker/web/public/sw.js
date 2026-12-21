@@ -1,5 +1,5 @@
-// Spoilage Tracker service worker — caches the app shell so both apps can open offline.
-const CACHE_NAME = "spoilage-tracker-shell-v43";
+// Groceryslim service worker — caches the app shell so both apps can open offline.
+const CACHE_NAME = "groceryslim-shell-v1";
 const SHELL = [
   "/",
   "/landing.css",
@@ -20,8 +20,6 @@ const SHELL = [
   "/inventory/",
   "/inventory/style.css",
   "/inventory/app.js",
-  "/co-pos/",
-  "/co-pos/style.css",
 ];
 
 self.addEventListener("install", (event) => {

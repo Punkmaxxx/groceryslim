@@ -13,7 +13,7 @@ It is licensed under the GNU Affero General Public License v3.0 or later.
 |---|---|---|
 | `apps/barcode-inventory/` | `barcode-inventory` | Barcode scanner + inventory app: Tk GUI (`scanner_app.py`), CLI (`barcode_scanner.py`), per-aisle SQLite databases, online product lookup, data-quality tools, optional cloud-sync / workflow modules (disabled unless configured) |
 | `apps/spoilage-tracker/` | `spoilage-tracker` | Expiry-date & incoming-stock tracker: Tk GUI (`spoilage_app.py`), CLI (`spoilage_cli.py`), expiring reports, email, optional cloud backup |
-| `apps/spoilage-tracker/web/` | `spoilage-tracker` (`web/`) | Cloudflare Worker + D1 + PWA web apps (`/spoilage/`, `/inventory/`, landing page) — deploy only if you want the cloud edition |
+| `apps/spoilage-tracker/web/` | `spoilage-tracker` (`web/`) | Cloudflare Worker + D1 + PWA web apps: **Groceryslim** landing page, `/spoilage/`, `/inventory/` — slim-branded pages, no POS area; deploy only if you want the cloud edition |
 
 The two app directories sit side by side exactly as they did as separate
 checkouts, so `spoilage-tracker` finds `../barcode-inventory/databases`
@@ -27,11 +27,15 @@ in `scripts/sync_rules.json`. The store's own database — built with the scanne
 or imported by the store — is the only data source; nothing here talks to a
 POS.
 
-> Note: because `apps/spoilage-tracker/web/` is a snapshot of the upstream
-> `web/` folder, it still contains the upstream `/co-pos/` web pages and API
-> routes that wrap the excluded CoPOS tools. They are not part of this
-> edition's feature set and can be stripped in a later POS-free cleanup pass;
-> no store data is sent anywhere by them.
+**Slim web pages:** the cloud bundle gets its own `slim-web/` overlays — a new
+**Groceryslim** landing page (`public/index.html` — two app cards, AGPL footer,
+no CoPOS card) and landing stylesheet (`public/landing.css`), a slim service
+worker (`public/sw.js`, shell `groceryslim-shell-v1`), and slim-branded titles
+and nav for the `/spoilage/` and `/inventory/` pages. The CoPOS web area is
+removed outright: `public/co-pos/**`, `src/copos_*.js`, the `/api/copos/*`
+routes and imports in `src/index.js`, CoPOS page labels, CoPOS migrations
+(`0010`, `0012`) and CoPOS web tests. See
+`apps/spoilage-tracker/web/README.md` for the full list and deploy steps.
 
 ## Keeping this repo in sync while developing the individual repos
 
@@ -80,8 +84,20 @@ as the clean `apps/spoilage-tracker/web/README.md`).
   The default cloud/workflow URLs in `cloud_sync.py` and `workflow_client.py`
   point to `https://store.example.invalid`, so an unconfigured local-only
   install never calls anyone's deployment.
+- **Web/POS stripping (Groceryslim-only):** excluded — `web/public/co-pos/**`,
+  `web/src/copos_*.js`, `web/tests/copos*.test.mjs`, the synthetic
+  `tests/fixtures/copos-itemdb.xlsx`, `migrations/0010_copos.sql` and
+  `migrations/0012_drop_copos_from_main.sql`; redacted — CoPOS nav links,
+  titles/nav rebranded to Groceryslim, `/api/copos/*` imports/routes in
+  `src/index.js`, CoPOS page labels; overridden — `web/public/index.html`,
+  `web/public/landing.css`, `web/public/sw.js` from `slim-web/`;
+  `web/wrangler.toml` from `templates/wrangler.toml` (single D1 database,
+  `workers_dev = true`, placeholder id). The upstream “Populate from CoPOS…”
+  commits are dropped with a reverse 3-way apply (`strip_changes`) so later
+  upstream commits on the same files survive; conflicted files are resolved
+  from `strip-resolutions/` (kept POS-free, latest features retained).
 - `wrangler.toml` is generated from `templates/wrangler.toml`: no custom
-  domain routes, `workers_dev = true`, placeholder D1 ids.
+  domain routes, `workers_dev = true`, placeholder D1 id.
 
 Audit standalone any time: `python3 scripts/audit_clean.py` (exit 1 on any
 identifier, data file or secret).
@@ -108,9 +124,9 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 ## Verification of this snapshot
 
 ```bash
-(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 149 tests
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 153 tests
 (cd apps/spoilage-tracker   && python3 -m unittest test_spoilage)               # 39 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                   # 84 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                   # 66 tests
 ```
 
 All three suites pass in the snapshot after sanitization. GUI tests need a
