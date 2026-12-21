@@ -19,6 +19,41 @@ The optional web edition (Cloudflare Worker + D1 + PWA pages) source is
 included under `/opt/groceryslim/apps/spoilage-tracker/web/` for separate
 deployment — it is not started by the desktop apps.
 
+## App store / App Center listing (AppStream)
+
+The package installs AppStream metadata so software centers (GNOME Software /
+App Center, KDE Discover, Bazaar, …) show a proper listing instead of a bare
+package name:
+
+- `/usr/share/metainfo/io.github.punkmaxxx.groceryslim.metainfo.xml`
+- suite icon `groceryslim` in `/usr/share/icons/hicolor/` (16–256 px PNG + SVG)
+  in addition to the two per-app icons
+
+The metadata provides: name **Groceryslim**, summary and description,
+**license AGPL-3.0-or-later**, developer *Groceryslim contributors*, app icon,
+category *Office*, keywords, homepage/bugtracker URLs, release 0.1.0 and two
+screenshots (stored in the repo under `packaging/screenshots/` and referenced
+by URL). It declares both installed desktop entries
+(`groceryslim-inventory.desktop`, `groceryslim-spoilage.desktop`) as
+launchables.
+
+Why the "Potentially unsafe" / "unrestricted permissions" warning may still
+show: those come from installing a **local, unsigned third-party `.deb`
+outside any configured software repository** — that is a property of the
+install source, not of the metadata inside the package, and cannot be removed
+by adding icons or AppStream data. A packaging file can only make the listing
+informative (icon, name, license, publisher, screenshots); a "verified" badge
+requires publishing the app in a repository (a signed APT repo with AppStream
+data, or a Flatpak/Flathub build).
+
+Validate/deploy helpers:
+
+```bash
+python3 packaging/icons/gen_icons.py             # regenerate all icons (+ suite icon)
+python3 packaging/screenshots/gen_screenshots.py # regenerate store screenshots
+appstreamcli validate --no-net packaging/metainfo/io.github.punkmaxxx.groceryslim.metainfo.xml
+```
+
 ## First start
 
 Open **Barcode Inventory** or **Spoilage Tracker** from your applications menu,

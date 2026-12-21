@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.punkmaxxx.groceryslim.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <name>Groceryslim</name>
+  <summary>POS-free barcode inventory and spoilage tracking for small co-ops</summary>
+  <developer id="io.github.groceryslim">
+    <name>Groceryslim contributors</name>
+  </developer>
+  <description>
+    <p>Groceryslim bundles two local-first desktop apps for small co-op markets that share one store-owned SQLite catalogue, with no point-of-sale integration.</p>
+    <ul>
+      <li>Barcode Inventory: scan UPC/EAN codes with any HID barcode reader into labeled per-aisle databases, look up product details online and export CSV/JSON.</li>
+      <li>Spoilage Tracker: log expiration dates and incoming stock against those databases, see what expires today and in the next two days, export reports and optionally email the daily list.</li>
+    </ul>
+    <p>Everything runs offline on your own computer. A first-run launcher prepares a personal data folder and keeps your databases and settings safe across upgrades. The source also includes an optional web edition (Cloudflare Worker + D1) for stores that want a shared cloud edition.</p>
+  </description>
+  <launchable type="desktop-id">groceryslim-inventory.desktop</launchable>
+  <launchable type="desktop-id">groceryslim-spoilage.desktop</launchable>
+  <icon type="stock">groceryslim</icon>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>barcode</keyword>
+    <keyword>inventory</keyword>
+    <keyword>scanner</keyword>
+    <keyword>spoilage</keyword>
+    <keyword>expiration</keyword>
+    <keyword>grocery</keyword>
+    <keyword>co-op</keyword>
+  </keywords>
+  <url type="homepage">https://github.com/Punkmaxxx/groceryslim</url>
+  <url type="bugtracker">https://github.com/Punkmaxxx/groceryslim/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Barcode Inventory — scan products into labeled aisle databases</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Punkmaxxx/groceryslim/main/packaging/screenshots/inventory.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Spoilage Tracker — see what expires today, tomorrow and in two days</caption>
+      <image type="source" width="1280" height="800">https://raw.githubusercontent.com/Punkmaxxx/groceryslim/main/packaging/screenshots/spoilage.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>groceryslim-inventory</binary>
+    <binary>groceryslim-spoilage</binary>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-21">
+      <description>
+        <p>Initial release: Barcode Inventory and Spoilage Tracker desktop apps with first-run launcher, menu entries, icons and optional web edition source.</p>
+      </description>
+    </release>
+  </releases>
+</component>

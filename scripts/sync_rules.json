@@ -244,7 +244,11 @@
       "packaging/.build/",
       "packaging/deb/control.template",
       "packaging/deb/changelog",
-      "packaging/deb/copyright"
+      "packaging/deb/copyright",
+      "packaging/metainfo/",
+      "packaging/screenshots/",
+      "packaging/README.md",
+      "packaging/build_deb.sh"
     ]
   },
   "exclude_globs": [

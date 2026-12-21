@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 SIZES = [256, 128, 64, 48, 32, 16]
@@ -192,10 +192,76 @@ def svg_spoilage() -> str:
 '''
 
 
+def make_groceryslim() -> Image.Image:
+    """Suite icon: overlapping blue barcode tile and amber clock tile."""
+    tile = _tile((60, 64, 74), (28, 30, 36))
+    # Back tile (Barcode Inventory, blue)
+    back = _tile((58, 164, 255), (0, 94, 214))
+    back = back.resize((470, 470), Image.LANCZOS)
+    bmask = Image.new("L", (470, 470), 0)
+    ImageDraw.Draw(bmask).rounded_rectangle([0, 0, 469, 469], radius=120, fill=255)
+    tile.alpha_composite(Image.composite(back, Image.new("RGBA", (470, 470), (0, 0, 0, 0)), bmask), (156, 186))
+    # Barcode bars on the back tile
+    draw = ImageDraw.Draw(tile)
+    for i, w in enumerate([16, 8, 26, 8, 12, 20, 8, 26]):
+        x = 238 + sum([16, 8, 26, 8, 12, 20, 8, 26][:i]) + i * 9
+        draw.rounded_rectangle([x, 332, x + w, 520], radius=3, fill=WHITE)
+    # Front tile (Spoilage Tracker, amber) with a soft shadow
+    shadow = Image.new("RGBA", (CANVAS, CANVAS), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle([396, 388, 862, 854], radius=118, fill=(0, 0, 0, 110))
+    tile = Image.alpha_composite(tile, shadow.filter(ImageFilter.GaussianBlur(18)))
+    front = _tile((255, 184, 76), (232, 122, 0)).resize((470, 470), Image.LANCZOS)
+    fmask = Image.new("L", (470, 470), 0)
+    ImageDraw.Draw(fmask).rounded_rectangle([0, 0, 469, 469], radius=120, fill=255)
+    tile.alpha_composite(Image.composite(front, Image.new("RGBA", (470, 470), (0, 0, 0, 0)), fmask), (400, 392))
+    draw = ImageDraw.Draw(tile)
+    cx, cy, r = 635, 627, 112
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=WHITE, width=26)
+    draw.line([cx, cy, cx, cy - 68], fill=WHITE, width=22)
+    draw.line([cx, cy, cx + 54, cy + 34], fill=WHITE, width=24)
+    draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=WHITE)
+    # Re-apply the outer tile mask so the mini tiles stay inside the rounded square
+    mask = Image.new("L", (CANVAS, CANVAS), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, CANVAS - 1, CANVAS - 1], radius=RADIUS, fill=255)
+    tile.putalpha(mask)
+    return tile
+
+
+def svg_groceryslim() -> str:
+    bars = [16, 8, 26, 8, 12, 20, 8, 26]
+    rects = []
+    x = 238
+    for i, w in enumerate(bars):
+        rects.append(f'<rect x="{x}" y="332" width="{w}" height="188" rx="3" fill="#ffffff"/>')
+        x += w + 9
+    cx, cy, r = 635, 627, 112
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="backbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3aa4ff"/><stop offset="1" stop-color="#005ed6"/>
+    </linearGradient>
+    <linearGradient id="frontbg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb84c"/><stop offset="1" stop-color="#e87a00"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="{RADIUS}" fill="#2c2e34"/>
+  <rect x="156" y="186" width="470" height="470" rx="120" fill="url(#backbg)"/>
+  {''.join(rects)}
+  <rect x="396" y="388" width="466" height="466" rx="118" fill="#000000" fill-opacity="0.35"/>
+  <rect x="400" y="392" width="470" height="470" rx="120" fill="url(#frontbg)"/>
+  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#ffffff" stroke-width="26"/>
+  <line x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - 68}" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+  <line x1="{cx}" y1="{cy}" x2="{cx + 54}" y2="{cy + 34}" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="{cx}" cy="{cy}" r="22" fill="#ffffff"/>
+</svg>
+'''
+
+
 def main() -> None:
     icons = {
         "groceryslim-inventory": (make_inventory(), svg_inventory()),
         "groceryslim-spoilage": (make_spoilage(), svg_spoilage()),
+        "groceryslim": (make_groceryslim(), svg_groceryslim()),
     }
     (HERE / "svg").mkdir(parents=True, exist_ok=True)
     for name, (img, svg) in icons.items():

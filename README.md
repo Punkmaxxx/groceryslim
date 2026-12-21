@@ -130,7 +130,17 @@ sudo apt install ./dist/groceryslim_0.1.0_all.deb
   `packaging/README.md`.
 - **Icons:** generated from `packaging/icons/gen_icons.py` (Pillow) into
   `packaging/icons/png/<size>/` and `packaging/icons/svg/` — blue barcode tile
-  for Barcode Inventory, amber clock + fresh-leaf tile for Spoilage Tracker.
+  for Barcode Inventory, amber clock + fresh-leaf tile for Spoilage Tracker,
+  and a dark suite tile (`groceryslim`) with both for the software-center
+  listing.
+- **App store listing (AppStream):** the package installs an AppStream
+  metainfo file under `/usr/share/metainfo/` (see `packaging/metainfo/`) with
+  name, description, AGPL-3.0-or-later license, developer, suite icon,
+  categories, keywords and two screenshots (`packaging/screenshots/`), so
+  App Center / GNOME Software / Discover read a proper app listing rather than
+  a bare package name. The local-`.deb` "Potentially unsafe" warning itself
+  comes from the install source (unsigned, outside a repository) and needs a
+  signed APT repo or a Flatpak build to disappear — see `packaging/README.md`.
 - **Testing overrides:** `GROCERYSLIM_APP_SRC` (install tree),
   `GROCERYSLIM_DATA` (per-user data dir) and `GROCERYSLIM_LIB` (launcher dir).
 

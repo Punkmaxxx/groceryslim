@@ -9,6 +9,7 @@
 # Requirements: dpkg-deb, coreutils, gzip; optional desktop-file-validate.
 set -euo pipefail
 
+umask 022
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$HERE")"
 PKG="groceryslim"
@@ -62,12 +63,21 @@ done
 mkdir -p "$BUILD/usr/share/icons/hicolor/scalable/apps"
 install -m644 "$HERE"/icons/svg/*.svg "$BUILD/usr/share/icons/hicolor/scalable/apps/"
 
+# --- AppStream metadata (app store / App Center listing) --------------------
+METAINFO="io.github.punkmaxxx.groceryslim.metainfo.xml"
+install -Dm644 "$HERE/metainfo/$METAINFO" "$BUILD/usr/share/metainfo/$METAINFO"
+if command -v appstreamcli >/dev/null 2>&1; then
+  appstreamcli validate --no-net "$HERE/metainfo/$METAINFO"
+  echo "==> AppStream metadata valid"
+fi
+
 # --- docs -------------------------------------------------------------------
 DOCDIR="$BUILD/usr/share/doc/$PKG"
-mkdir -p "$DOCDIR"
+mkdir -p "$DOCDIR/screenshots"
 install -m644 "$ROOT/LICENSE" "$DOCDIR/LICENSE"
 install -m644 "$HERE/README.md" "$DOCDIR/README.md"
 install -m644 "$HERE/deb/copyright" "$DOCDIR/copyright"
+install -m644 "$HERE/screenshots/"*.png "$DOCDIR/screenshots/"
 gzip -9nc "$HERE/deb/changelog" > "$DOCDIR/changelog.gz"
 chmod 644 "$DOCDIR/changelog.gz"
 
