@@ -137,10 +137,15 @@ sudo apt install ./dist/groceryslim_0.1.0_all.deb
   metainfo file under `/usr/share/metainfo/` (see `packaging/metainfo/`) with
   name, description, AGPL-3.0-or-later license, developer, suite icon,
   categories, keywords and two screenshots (`packaging/screenshots/`), so
-  App Center / GNOME Software / Discover read a proper app listing rather than
-  a bare package name. The local-`.deb` "Potentially unsafe" warning itself
-  comes from the install source (unsigned, outside a repository) and needs a
-  signed APT repo or a Flatpak build to disappear — see `packaging/README.md`.
+  software centers that index AppStream metadata (GNOME Software / Discover /
+  App Center with the app coming from a repository) show a proper listing.
+  Note: Ubuntu App Center's **local-file `.deb` preview ignores embedded
+  icons, screenshots and license** and shows a generic package page (gear
+  icon, "No Screenshots", "Potentially unsafe", unknown publisher/license) —
+  that is a limitation of installing a local file, not of the package; the
+  installed app-menu entries and icons are correct after installation.
+  Removing that warning or getting a verified store listing needs a signed
+  APT repository or a Flatpak/Snap build — see `packaging/README.md`.
 - **Testing overrides:** `GROCERYSLIM_APP_SRC` (install tree),
   `GROCERYSLIM_DATA` (per-user data dir) and `GROCERYSLIM_LIB` (launcher dir).
 

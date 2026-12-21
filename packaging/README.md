@@ -37,14 +37,18 @@ by URL). It declares both installed desktop entries
 (`groceryslim-inventory.desktop`, `groceryslim-spoilage.desktop`) as
 launchables.
 
-Why the "Potentially unsafe" / "unrestricted permissions" warning may still
-show: those come from installing a **local, unsigned third-party `.deb`
-outside any configured software repository** — that is a property of the
-install source, not of the metadata inside the package, and cannot be removed
-by adding icons or AppStream data. A packaging file can only make the listing
-informative (icon, name, license, publisher, screenshots); a "verified" badge
-requires publishing the app in a repository (a signed APT repo with AppStream
-data, or a Flatpak/Flathub build).
+Why the "Potentially unsafe" / "unrestricted permissions" warning (and the
+gear icon, "No Screenshots", "unknown publisher/license") still show in
+Ubuntu App Center: its **local-file `.deb` preview does not read embedded
+AppStream metadata, icons, screenshots or license** — it only shows Debian
+package control metadata (name, version, size, description) and marks any
+local third-party package as unsafe. This is a limitation of the local-file
+install path and cannot be fixed by adding icons or AppStream data to the
+`.deb`; the installed application-menu entries, icons and metadata under
+`/usr/share/` are correct. A proper store-style listing (icon, screenshots,
+license, publisher, no "potentially unsafe" badge) needs a real distribution
+channel: a signed APT repository that publishes this AppStream/DEP-11 data,
+a Flatpak/Flathub build, or a Snap Store package.
 
 Validate/deploy helpers:
 
