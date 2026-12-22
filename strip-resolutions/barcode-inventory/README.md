@@ -12,7 +12,7 @@ SQLite inventory with quantity tracking. Comes with both a **Tkinter GUI**
 - **HID barcode scanner support** on Linux desktop with a Tkinter GUI and CLI.
 - **Product lookup** from Open Food Facts, UPCitemdb, OpenGtinDB and Open Library; unknown items are saved and queued for re-lookup.
 - **Labeled SQLite databases** — one per aisle/section, with a persistent per-database FIFO lookup queue.
-- **Resizable web inventory columns** — `/inventory/` header edges are draggable (`.col-resizer`), resizing each column live; widths persist per browser in `localStorage` (`inventory_column_widths_v1`), exact pixel table width while custom sizing is active, Product keeps the flexible remainder, and double-click resets a column. Sorting handles are preserved through `.th-label` and resize clicks never trigger sorting. Tests `tests/inventory-columns.test.mjs` (web **73/73**).
+- **Resizable web inventory columns** — `/inventory/` header edges are draggable (`.col-resizer`), resizing each column live; widths persist per browser in `localStorage` (`inventory_column_widths_v1`), exact pixel table width while custom sizing is active, Product keeps the flexible remainder, and double-click resets a column. Sorting handles are preserved through `.th-label` and resize clicks never trigger sorting. Tests `tests/inventory-columns.test.mjs` (web **74/74**).
 - **Current product fields** — Vendor, SRP, Cost, Shelf stock, Back stock and a **Discontinued / no longer available** flag on the edit form and main table (kept in the database for reference; legacy fields auto-migrate with a backup). The web `/inventory/` table shows sortable **SRP, Cost, Vendor** columns with fixed compact widths (Size 92px, SRP/Cost 52px, Vendor 76px; Product takes remaining width; 1600px max page; no horizontal scroll at 1280/1440); mobile cards keep SRP/Cost/Qty and mobile Table mode shows every column.
 - **Absolute stock parity with Spoilage Tracker** — Spoilage Tracker is an extension of this inventory. Its final **Confirm this is all the stock** inventory-check step (plus delivery check-in, edits, thrown-away marks, deletes, undo and desktop cloud sync) writes the exact same shelf stock, back stock and total quantity on hand onto the matching product row — directly in the local `databases/<aisle>.db` file on desktop and in D1 `inventory_products` via the Worker — so both inventories agree. No schema change in this repo.
 - **Multi-select bulk actions** — select several rows with Ctrl/Shift or checkbox clicks; **⌫ Delete**, **↻ Re-lookup**, **+1 Qty** and **−1 Qty** apply to every selected product, and **Move to:** on the audit (second) row moves the selection to another aisle database (not a category) with optional discontinued status. The quick category dropdown and the Discontinued checkbox also apply to all selected rows. Each row change is recorded individually in Undo history. Confirmation previews the count for destructive deletes; recent deletions remain restorable.
@@ -22,10 +22,10 @@ SQLite inventory with quantity tracking. Comes with both a **Tkinter GUI**
 - **Data quality & enrichment** — the **Data quality…** dialog reports duplicate UPCs across aisles, missing vendor/cost/category fields, and GS1 check-digit/length issues, with filter/search and jump-to-product. Guided actions: choose a keeper and preview filling only empty fields on other duplicates, move a duplicate to another aisle, explicitly remove a duplicate (confirmation + Undo history; never automatic), bulk enrichment preview with source choice per batch (**cross-aisle** same-UPC copy or **external** UPCitemdb/Open Food Facts chain), field + database scope selection, dry-run preview, and apply only to still-empty target fields — existing values are never overwritten.
 - **Multi-user workflow (desktop + web parity)** — **Workflow…** in the header opens the shared Inbox / Tasks / Activity / Users window. Sign in with a named user account: the session is cached in git-ignored `workflow-session.json` (mode 0600; passwords are never saved) and the last-known identity remains as an offline fallback for role/aisle gating. Roles are admin / manager / staff / readonly; admins manage users, roles, email notification toggles and per-aisle **none / read / write / manage** assignments (unrestricted users keep historical role defaults until restricted). Local DB controls, scans/edits/deletes/moves/relookups/undo and All databases rows are filtered or blocked for inaccessible aisles and read-only access; DB/category/sync controls follow role permissions. Tasks cover counts, markdowns, aisle resets, receiving and custom: statuses open/in_progress/blocked/finished, with an explicit **Finished tasks** filter/button (web and desktop) plus All tasks so completed work stays easy to find; priorities low/normal/high/urgent, assignee, aisle, optional UPC, due date and description; staff claim/unclaim unassigned tasks, update assigned task status and add notes; managers/admins create, assign, edit, delete and close tasks. Notes support `@username` / `@"Display Name"` mentions, creating inbox notifications; the Inbox defaults to unread items with a **Show read** toggle, **Mark read / Mark all read** work, and notifications for tasks marked finished or deleted clear automatically; edit conflicts generate conflict inbox entries; optional per-user Brevo email notifications use the Worker mail path once an admin sets the user email and enable the toggle. `workflow_client.py` + `workflow_ui.py` are shared with the Spoilage Tracker desktop app.
 - **Admin-only Access log** — header **Access log** button + modal (web) and **Workflow… → Access log** tab (desktop) for admin accounts only: **site access** entries from `site_access_log` (authenticated page loads logged server-side via Worker `run_worker_first=true`, plus successful sign-ins) merged with the global **change log** from `activity_log` (database edits, tasks, notes/@mentions, imports, price batches, category approvals, user admin, etc.; no-op syncs hidden). Filter All / Site access / Changes + search user/action/target/details; server `GET /api/admin/access-log` requires a signed-in admin session (manager/staff/readonly 403; machine sync token refused). Migration `0016_site_access_log.sql`; desktop shared `workflow_ui.py` + `workflow_client.py` parity; admin UI never renders the button/tab for non-admins.
-- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestNotFoundHighlight`/`TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 73/73, inventory 162/162).
-- **Desktop table header & column cleanup** — removed the **Lookup** column from the desktop table/All databases view (edit details still show lookup info and the manually-populated badge). Tree clicks now use `identify_region` so clicks in the Category heading always sort and dragging the category column separator resizes it without activating the row inline category dropdown; header/separator clicks are never treated as cell clicks. Tests: `TestTreeHeaderInteractions` + `TestManualPopulatedGui` (inventory 162/162).
-- **Edit-dialog paste + Workflow session refresh** — `DetailPopover` Entry/Text widgets now bind `<<Paste>>`, `Ctrl+V` and `Shift+Insert` to delete the selected range before inserting clipboard text (Tk default inserted at the cursor); pasting with no selection still inserts normally. Shared `WorkflowWindow` refreshes cached session cookies via `WorkflowClient.restore()` on open and when refreshing an offline/last-known identity, so a valid cached desktop login shows **Connected** instead of “offline / sign in required”. Tests: `TestDetailPopoverPaste`, `TestWorkflowWindowSessionRestore` (inventory 162/162).
-- **Desktop edit-dialog Enter saves & closes** — in the product details dialog, Return and numpad Enter in single-line Entry/Combobox/Checkbutton fields trigger **Save & close** (duplicate-field conflict/validation paths unchanged). Multiline Text fields keep plain Enter for newlines, with **Ctrl+Enter** (and Ctrl+numpad Enter) also saving & closing; Enter on a focused button is left to that button. Tests: `TestDetailPopoverEnterSave` (Return, KP_Enter, multiline newline + Ctrl+Enter; inventory 162/162).
+- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestNotFoundHighlight`/`TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 74/74, inventory 168/168).
+- **Desktop table header & column cleanup** — removed the **Lookup** column from the desktop table/All databases view (edit details still show lookup info and the manually-populated badge). Tree clicks now use `identify_region` so clicks in the Category heading always sort and dragging the category column separator resizes it without activating the row inline category dropdown; header/separator clicks are never treated as cell clicks. Tests: `TestTreeHeaderInteractions` + `TestManualPopulatedGui` (inventory 168/168).
+- **Edit-dialog paste + Workflow session refresh** — `DetailPopover` Entry/Text widgets now bind `<<Paste>>`, `Ctrl+V` and `Shift+Insert` to delete the selected range before inserting clipboard text (Tk default inserted at the cursor); pasting with no selection still inserts normally. Shared `WorkflowWindow` refreshes cached session cookies via `WorkflowClient.restore()` on open and when refreshing an offline/last-known identity, so a valid cached desktop login shows **Connected** instead of “offline / sign in required”. Tests: `TestDetailPopoverPaste`, `TestWorkflowWindowSessionRestore` (inventory 168/168).
+- **Desktop edit-dialog Enter saves & closes** — in the product details dialog, Return and numpad Enter in single-line Entry/Combobox/Checkbutton fields trigger **Save & close** (duplicate-field conflict/validation paths unchanged). Multiline Text fields keep plain Enter for newlines, with **Ctrl+Enter** (and Ctrl+numpad Enter) also saving & closing; Enter on a focused button is left to that button. Tests: `TestDetailPopoverEnterSave` (Return, KP_Enter, multiline newline + Ctrl+Enter; inventory 168/168).
 - **Manage categories…** — a search-row dialogue lists every preset/custom category with cross-database usage counts. Rename moves all products in every local database to the new name (including orphan categories present only on imported rows) and queues one cloud `category-rename` op; delete is refused while any product still uses the category (reassign its products via the category cell/details dialog first) and otherwise queues `category-delete`. Saved `databases/categories.json` is authoritative, so renamed/deleted built-in defaults stay changed, and cloud category tombstones update other desktops' registries during sync.
 - **Undo changes… (per-user recent edits)** — opens a query window listing
   the last 10 edits by the current desktop user in the current database
@@ -111,15 +111,27 @@ SQLite inventory with quantity tracking. Comes with both a **Tkinter GUI**
   and disappear in the default and Audit inventory modes. The **Anomalies**
   button opens a popup listing just the new and unscanned items (with a
   reset-marks action for the current database).
-- **Audit inventory mode (toolbar toggle)** — simplified stock-count flow:
-  scanning an item already in the current database opens a popup asking only
-  **Units on hand** (prefilled with current stock); Enter saves it as the new
-  absolute stock number, and if Enter isn't pressed the entered number is
-  auto-saved and the popup closes after **5 seconds**. Scanning the next UPC
-  auto-saves the current count and opens the next item's popup, so rapid aisle
-  counting doesn't lose figures. Unseen UPCs are skipped (use Audit catalog to
-  add them). Mutually exclusive with Audit catalog; stays ON across database
-  switches/new databases.
+- **Audit inventory mode (toolbar toggle)** — recount override flow with
+  explicit confirmation: scanning an item already in the current database opens
+  the **Override stock count** dialog showing the product, current Barcode
+  Inventory stock split, Spoilage Tracker dated stock for that UPC and a **New
+  overall units on hand** field (prefilled with current stock). Press
+  **Review override (Enter)** to see **Confirm override stock count** — the
+  current → new stock split and Spoilage Tracker dated total. Nothing saves
+  until **Confirm override**; Cancel/Escape/click-outside/window close discard
+  the count (there is no 5-second auto-save). If the new total conflicts with
+  Spoilage Tracker's dated stock (or that lookup is unavailable), confirming
+  shows **Spoilage check needed** and asks you to verify dates: web opens a
+  direct **Open Spoilage check ↗** link to
+  `/spoilage/?inventory_check=UPC&shelf=S&backstock=B&total=N` (new tab on
+  desktop, same tab on mobile) that opens the Spoilage inventory check with
+  those totals prefilled; desktop opens the sibling Spoilage Tracker GUI via
+  `spoilage_app.py --inventory-check UPC --shelf S --backstock B --total N`.
+  If totals match, the override saves and closes with no spoilage prompt.
+  Scanning the next UPC while the entry field is focused queues it to open
+  after the current override is confirmed/saved (it is not silently saved).
+  Unseen UPCs are skipped (use Audit catalog to add them). Mutually exclusive
+  with Audit catalog; stays ON across database switches/new databases.
 - **Sync Data (top toolbar button)** — opens a dialog to sync this computer's
   local catalog copy with the shared cloud catalog (`https://store.example.invalid`):
   add local new items to cloud only, bring cloud new items into local only,
@@ -428,16 +440,27 @@ missed by the scan — for quick isolated review.
 
 **Audit inventory mode (GUI):** press **Audit inventory** on the toolbar (green
 `Audit inventory: ON`; window title appends `AUDIT INVENTORY`). Scanning a UPC
-that exists in the current database opens a simplified popup showing the
-product and a single field, **Units on hand**, prefilled with the current stock
-and selected. Press **Enter** to save the entered number as the new absolute
-stock (replacement, not an increment) and close. If Enter isn't pressed within
-**5 seconds**, the entered number is auto-saved and the popup closes. While the
-popup is focused, scanning the next UPC is detected as a scanner burst, saves
-the current figure first, closes the popup, and opens the next item's popup.
-Unknown UPCs are skipped with a log message (add them in Audit catalog mode).
-Audit inventory and Audit catalog are mutually exclusive and the mode persists
-across database switches/new databases.
+that exists in the current database opens the **Override stock count** dialog
+showing the product, current Barcode Inventory stock split, and the local
+Spoilage Tracker dated stock read from the sibling `spoilage-tracker/spoilage.db`
+(via `spoilage_bridge.py`; `SPOILAGE_STORE`/`SPOILAGE_TRACKER_DIR` can override
+the path). The **New overall units on hand** field is prefilled with current
+stock. Press **Enter / Review override** to switch to **Confirm override stock
+count**, which shows the current → new total and shelf/backstock split plus
+Spoilage Tracker dated stock. Nothing is written until **Confirm override**
+(replacement absolute count; Enter alone only reviews). **Cancel**, Escape,
+window close and turning the mode off discard unconfirmed changes; there is no
+5-second auto-save. If the new total differs from Spoilage Tracker dated stock
+(or the spoilage store is unavailable), confirming saves the override and shows
+**Spoilage check needed** with **Open Spoilage Tracker check ↗**, which launches
+the sibling desktop `spoilage-tracker/spoilage_app.py --inventory-check UPC
+--shelf S --backstock B --total N` directly into its Inventory check dialog
+with those location totals prefilled. If totals match, the dialog closes with
+no spoilage prompt. Scanning the next UPC while the entry field is focused
+queues it to open after the current override is confirmed/saved. Unknown UPCs
+are skipped with a log message (add them in Audit catalog mode). Audit
+inventory and Audit catalog are mutually exclusive and the mode persists across
+database switches/new databases.
 
 ## Sync Data (computer ↔ shared cloud catalog)
 
