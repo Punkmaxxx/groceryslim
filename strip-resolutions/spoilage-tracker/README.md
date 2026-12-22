@@ -14,7 +14,12 @@ modes:
 2. **Inventory check mode** — asks first whether this is **shelf stock or
    backstock**, then **how many total units** were counted, then repeatedly
    asks for an expiration date + unit count until all counted units are
-   assigned. That location's stored lots are replaced with the physical count.
+   assigned. A final **“Confirm this is all the stock”** dialog reviews the
+   lots and resulting Barcode Inventory stock before saving. Confirming
+   replaces that location's stored lots and mirrors shelf/backstock/total
+   stock onto the matching Barcode Inventory product (absolute parity),
+   including 0-unit counts (clears the location and updates stock to the
+   remaining split); Back/Cancel saves nothing.
 
 Spoiled stock can be **marked thrown away**: selecting an entry and pressing
 **Thrown away…** opens a popup asking *how many units were thrown away*; on
@@ -22,20 +27,25 @@ confirm the row stays visible with **strikethrough**, stock/report quantities
 subtract the thrown units, and fully thrown entries drop out of reports.
 
 Each entry goes into a spoilage store and shows up in an **expiration status
-list** (Expired / Today / Tomorrow / In N days). The **expiring report** covers
-the coming week (7 days: today + next 6) and flags large quantities expiring in
-3-4 days so a sale can be planned; the daily email is the same week report in
-plain text + color-coded HTML.
+list** (Expired / Today / Tomorrow / In N days). Spoilage is an extension of
+the scanner inventory: every stock-changing operation (delivery check-in,
+inventory check, edit, thrown-away mark, delete, undo and desktop cloud sync)
+mirrors the resulting remaining shelf/backstock/total units onto the matching
+Barcode Inventory product so **both inventories stay in absolute parity**.
+The **expiring report** covers the coming week (7 days: today + next 6) and
+flags large quantities expiring in 3-4 days so a sale can be planned; the
+daily email is the same week report in plain text + color-coded HTML.
 
-## Current status (2026-12-21)
+## Current status (2026-12-22)
 
 - Cloudflare Worker + D1 `spoilage-tracker-db` (migrations `0001`–`0017` applied, latest `0017_manually_populated.sql`).
-- Tests: web `npm test` **66/66**; desktop `test_spoilage` **39/39**; `barcode-inventory` **162/162**.
-- Latest web/desktop changes: multi-user workflow (Finished tasks, Aisle reset label, Inbox read/clear fixes), price batches with auto-detect aisle add-line, category parity/approval layer + responsive audit modal (web/desktop parity), inventory table SRP/Cost/Vendor compact fixed columns and wider layout.
+- Tests: web `npm test` **73/73**; desktop `test_spoilage` **46/46**; `barcode-inventory` **162/162**.
+- Latest web/desktop changes: **inventory-check confirm dialog + absolute Barcode Inventory stock parity** (all Spoilage stock operations mirror shelf/back/quantity onto the matching D1 or local scanner database; web Worker `REDACTED-DEPLOYMENT-ID`, shell v47), multi-user workflow (Finished tasks, Aisle reset label, Inbox read/clear fixes), price batches with auto-detect aisle add-line, category parity/approval layer + responsive audit modal (web/desktop parity), inventory table SRP/Cost/Vendor compact fixed columns and wider layout.
 
 ## Features
 
-- **Desktop spoilage log** — scan-to-log expiration dates and incoming stock with delivery and inventory-check modes.
+- **Desktop spoilage log** — scan-to-log expiration dates and incoming stock with delivery and inventory-check modes, including the final **“Confirm this is all the stock”** step before an inventory check saves.
+- **Barcode Inventory absolute stock parity** — Spoilage Tracker is an extension of the barcode scanner inventory. Confirmed inventory checks replace the location's lots, then set the matching Barcode Inventory product to the exact same shelf stock, backstock and total quantity on hand (`shelf_stock`, `back_stock`, `quantity_on_hand`). Delivery check-ins, edits, thrown-away marks, deletes, undos and desktop cloud syncs mirror the resulting remaining totals too. On desktop this writes the matching local `barcode-inventory/databases/<aisle>.db` product row directly and lets the next spoilage cloud sync update D1; on web the Worker updates `inventory_products` in D1 with optimistic revision CAS and per-field metadata. If the inventory row is missing/deleted the check still reports it clearly instead of silently claiming parity.
 - **Undo changes…** — per-user query window listing the last 10 spoilage edits with multi-select undo (newest-first for selected entries; delivery adds, edits, thrown-away marks, deletes, inventory checks); older undos refuse when a newer edit changed the same fields, and restored entries sync back to D1.
 - **All databases view (inventory)** — desktop and web Database selectors include a read-only combined view of every aisle database with a Database column, combined stats, search, sort and export.
 - **Inventory data quality + enrichment preview** — desktop and web `/inventory/` report duplicate UPCs across aisles, missing vendor/cost/category, and GS1 check-digit/length issues; guided actions preview filling only empty fields from a keeper/cross-aisle/external lookup source (choose source, fields and database scope per batch), move duplicate rows to another aisle, and explicitly remove a duplicate with confirmation + Undo history (never auto-delete). Existing values are never overwritten.
@@ -43,12 +53,13 @@ plain text + color-coded HTML.
 - **Price batches (shared web + desktop)** — manager/admin **Price batches** workbench stages SRP/Cost changes per aisle product (UPC) with new/base/previous values, draft editing, admin approval, optional effective date → scheduled auto-apply when due (plus manual apply), rollback skipping products changed since apply, and audit attribution. Entirely catalog-based. Desktop button lives inside **Workflow…**. Price-batch add-line accepts **Auto-detect aisle (by UPC)** (web default; desktop first option), preserves failed form entries, and wrong-aisle errors name the actual aisle.
 - **Multi-user workflow (shared web + desktop)** — roles admin / manager / staff / readonly with per-aisle none/read/write/manage permissions, assignable tasks (counts, markdowns, aisle resets, receiving, custom; statuses open/in progress/blocked/finished; priority, assignee, aisle, optional UPC, due date, description), an explicit **Finished tasks** filter/button (web and desktop) plus All tasks so completed work stays easy to find, notes with `@mentions`, and a shared Inbox for task assignments/updates/mentions/edit conflicts plus relevant activity. Inbox shows unread items by default with a **Show read** toggle; **Mark read / Mark all read** persist, and notifications for tasks marked finished/deleted clear automatically (server excludes them from the Inbox/unread count and marks them read). Optional per-user email notifications via the Worker/Brevo path. Desktop apps get a **Workflow…** window with named-user sign-in cached in git-ignored `workflow-session.json` (mode 0600, passwords never saved; last-known identity offline fallback); web adds header **Inbox / Tasks / Users** with unread badge. Admin-only user/aisle/email editor; manager metadata/delete/task permissions within assigned aisles; staff stock/task/comment actions.
 - **Admin-only Access log** — header **Access log** button + modal (web) and **Workflow… → Access log** tab (desktop) for admin accounts only: **site access** entries from `site_access_log` (authenticated page loads logged server-side via Worker `run_worker_first=true`, plus successful sign-ins) merged with the global **change log** from `activity_log` (database edits, tasks, notes/@mentions, imports, price batches, category approvals, user admin, etc.; no-op syncs hidden). Filter All / Site access / Changes + search user/action/target/details; server `GET /api/admin/access-log` requires a signed-in admin session (manager/staff/readonly 403; machine sync token refused). Migration `0016_site_access_log.sql`; desktop shared `workflow_ui.py` + `workflow_client.py` parity; admin UI never renders the button/tab for non-admins.
-- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 66/66, inventory 162/162).
+- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestNotFoundHighlight`/`TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 73/73, inventory 162/162).
 - **Shared desktop workflow session refresh** — `workflow_ui.WorkflowWindow` now calls `WorkflowClient.restore()` on open/refresh for cached-but-not-yet-signed-in sessions, eliminating the false “offline / sign in required” banner; `workflow_ui.py` and `workflow_client.py` remain byte-identical between apps. Inventory desktop `DetailPopover` paste replaces selected text in Entry/Text fields (Ctrl+V / Shift+Insert / <<Paste>>). Tests inventory 162/162.
 - **Thrown-away tracking** — partial or full throws reduce stock/reports, show struck-through rows and remaining units.
 - **Expiration status list + 7-day report** with color coding, search, sorting, CSV/JSON export and red-flag notices for large quantities expiring in 3-4 days.
 - **Email reports** — color-coded week report, admin-managed recipients and daily automatic sending.
 - **Inventory web table columns** — `/inventory/` shows sortable **SRP, Cost, Vendor** columns compactly at the right of Size (vendor after cost) with fixed compact column widths (Size 92px, SRP/Cost 52px, Vendor 76px; Product takes remaining width); desktop layout up to 1600px, fits 1280/1440 without horizontal scroll; mobile cards keep the 3-row essentials (SRP/Cost/Qty; vendor in mobile Table mode).
+- **Resizable inventory table columns (web)** — drag the right edge of any `/inventory/` header (`.col-resizer`, visible accent line on hover) to resize that column; column widths persist per browser in `localStorage` (`inventory_column_widths_v1`) and exact pixel table width keeps all columns stable while Product absorbs compact-column deltas. Double-click a handle to reset that column to its default; header sorting still works (resize clicks are guarded and labels live in `.th-label` so handles survive re-renders). Tested in `tests/inventory-columns.test.mjs` (web **73/73**); production Worker `REDACTED-DEPLOYMENT-ID`, shell `spoilage-tracker-shell-v47`.
 - **Cloud apps at `store.example.invalid`** — `/spoilage/` and `/inventory/` share one login, D1 database and reference catalogue.
 - **Inventory product fields** — SRP, Cost, Vendor, Shelf stock, Back stock and a **Discontinued / no longer available** flag (kept in the database for reference; web inventory shows it in product details and as a row badge), with an edit-window recount warning when shelf + back does not equal quantity on hand.
 - **Multi-select bulk actions & category management** — desktop and web inventory apply `+1`/`−1` quantity, category changes, discontinued toggles, delete, re-lookup and **Move to:** another aisle database (with optional discontinued status) across selected rows; both have a **Manage categories…** dialog to rename a category across every database or delete it when unused (desktop updates all local DBs and syncs a single category op; web uses admin `PATCH`/`DELETE /api/inventory/categories`).
@@ -76,9 +87,15 @@ plain text + color-coded HTML.
   scan/enter a UPC, choose **Shelf stock** or **Backstock**, enter the total
   units counted, then add expiration date + unit count lots. If the units
   entered are below the total, the date/unit dialog refreshes for another lot;
-  when the total is assigned the location's old lots are atomically replaced
-  with the counted lots (0 total clears that location). Pending lots can be
-  removed before saving; Cancel changes nothing.
+  when the total is assigned the dialog switches to **“Confirm this is all the
+  stock”**, showing the product, location, counted units, lots, old stock on
+  record and resulting Barcode Inventory shelf/backstock/total stock. Back
+  returns to the lots without saving; refocusing/Enter on Confirm calls the
+  atomic replace of that location's old lots with the counted lots (0 total
+  also asks for confirmation and clears that location). Confirming also
+  updates the matching Barcode Inventory product to the exact same
+  shelf/backstock/total stock, and logs the parity stock update. Cancel changes
+  nothing and no lots or inventory stock are touched before confirmation.
 - **Expiration status list** — every entry with Status, Expires, UPC/EAN,
   Product, Brand, Category, Stock, Location, Source and Logged columns.
   Color codes: **today red, tomorrow orange, in 2 days yellow** (expired dark
@@ -142,7 +159,9 @@ plain text + color-coded HTML.
   checks, tombstones), and the spoilage database, reference snapshot and
   latest reports upload to a private GitHub data repo automatically when
   changes are pending and a connection is available (retries while the app
-  stays open) and once more just before the app exits.
+  stays open) and once more just before the app exits. Stock-changing desktop
+  syncs also return the affected UPCs so the local scanner databases mirror
+  their stock; the server mirrors changed UPCs onto D1 `inventory_products`.
 - **Cloud daily email + admin recipient list** — the D1-backed Worker
   endpoint (`/api/run-daily-email`, Brevo HTTP API) is the primary daily
   sender with a GitHub Actions workflow in the data repo (no laptop needed);
@@ -155,9 +174,12 @@ plain text + color-coded HTML.
   authentication (`store.example.invalid`) is completed in production and the
   Worker `BREVO_API_KEY` secret is installed. Can be triggered manually,
   including dry-run previews.
-- **Separate spoilage store** — runtime entries live in `spoilage.db` next
-  to the scripts (git-ignored), never touching the scanner app's product
-  databases.
+- **Separate spoilage store, linked inventory stock** — runtime expiration
+  lots live in `spoilage.db` next to the scripts (git-ignored). The store is
+  separate, but stock-changing Spoilage operations deliberately mirror their
+  shelf/backstock/total stock onto the matching scanner database product
+  (`shelf_stock`, `back_stock`, `quantity_on_hand`) so both inventories stay
+  in absolute parity; no other scanner product fields are touched.
 - **Offline unit tests** for reference loading, date/quantity validation,
   entry CRUD, status calculation, report window and export fields.
 
@@ -170,7 +192,9 @@ One Cloudflare Worker + D1 backend now serves both apps:
 - **`/spoilage/`** — Spoilage Tracker web UI: mode toggle (Delivery check-in
   / Inventory check), scanner-burst capture, scan -> reference lookup ->
   delivery popup (date + stock + location + current stock total) or inventory
-  check workflow (shelf/backstock -> total units -> date/unit lot loop), status
+  check workflow (shelf/backstock -> total units -> date/unit lot loop ->
+  **Confirm this is all the stock** review that mirrors stock to Barcode
+  Inventory), status
   table with color codes and Location column, 7-day report with red-flag
   notices, export, and admin-only **Report recipients…** / **Send email**
   buttons.
@@ -869,7 +893,7 @@ name in barcode-inventory shows up here automatically.
 | `web/public/camera-scan.js` | Shared mobile camera scanner overlay: mobile detection, `getUserMedia`, viewfinder + torch/flip, native BarcodeDetector + ZXing WASM fallback, permission recovery |
 | `web/public/camera-scan.css` | Camera overlay + mobile-only app redesign (scan card, card tables, bottom action bar, bottom-sheet modals, safe areas) |
 | `web/public/vendor/` | Self-hosted barcode-detector IIFE + `zxing_reader.wasm` (+ third-party licenses) |
-| `web/tests/` | Node test suite (`npm test`, 66 tests): fields/conflicts/meta/notices, lookup parity, offline outbox, report/recipients/mapEntry, camera mobile detection, session cookies, undo history, inventory all-databases + data quality, price batches draft/approval/schedule/apply/rollback/permissions, category parity/audit/approval preview+apply/reject, multi-user workflow roles/per-aisle/tasks/notes/inbox/conflict+email, admin-only access log (page-load/login logging, merged change feed, filters, 403/token denial), manual-populated |
+| `web/tests/` | Node test suite (`npm test`, 73 tests): fields/conflicts/meta/notices, lookup parity, offline outbox, report/recipients/mapEntry, camera mobile detection, session cookies, undo history, inventory all-databases + data quality, resizable inventory columns, stock-parity mirroring, price batches draft/approval/schedule/apply/rollback/permissions, category parity/audit/approval preview+apply/reject, multi-user workflow roles/per-aisle/tasks/notes/inbox/conflict+email, admin-only access log (page-load/login logging, merged change feed, filters, 403/token denial), manual-populated |
 | `HANDOFF.md` | Handoff notes: cloud architecture, deploy/run, offline/sync, pitfalls, next steps |
 
 ## Tests

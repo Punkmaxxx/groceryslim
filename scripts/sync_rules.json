@@ -29,7 +29,8 @@
     ".cloudflare-dns-token",
     "copos-sim.db",
     "copos-bridge.db",
-    "spoilage.db"
+    "spoilage.db",
+    "copos_populate_ui.py"
   ],
   "exclude_suffixes": [
     ".db",
