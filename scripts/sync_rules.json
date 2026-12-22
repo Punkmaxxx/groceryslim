@@ -66,7 +66,7 @@
       "spoilage-tracker-shell-"
     ],
     [
-      "<title>Spoiled Rotten — Spoilage Tracker &amp; Barcode Inventory</title>",
+      "<title>Spoiled Rotten \u2014 Spoilage Tracker &amp; Barcode Inventory</title>",
       "<title>Spoilage Tracker &amp; Barcode Inventory</title>"
     ],
     [
@@ -107,14 +107,14 @@
     ],
     [
       "No license file[^.]*\\.\\s+All rights reserved by the\\s+author unless a\\s+license\\s+is added\\.",
-      "Licensed under the GNU Affero General Public License (AGPL) v3.0 or later — see the root LICENSE file."
+      "Licensed under the GNU Affero General Public License (AGPL) v3.0 or later \u2014 see the root LICENSE file."
     ],
     [
-      " · <a href=\"/co-pos/\">CoPOS area →</a>",
+      " \u00b7 <a href=\"/co-pos/\">CoPOS area \u2192</a>",
       ""
     ],
     [
-      "<a href=\"/co-pos/\">CoPOS area →</a>",
+      "<a href=\"/co-pos/\">CoPOS area \u2192</a>",
       ""
     ],
     [
@@ -122,16 +122,20 @@
       "<p class=\"nav-links\"><a href=\"/\">Groceryslim</a>"
     ],
     [
-      "<div class=\"app-nav\"><a href=\"/\">← Home</a>",
-      "<div class=\"app-nav\"><a href=\"/\">← Groceryslim</a>"
+      "<div class=\"app-nav\"><a href=\"/\">\u2190 Home</a>",
+      "<div class=\"app-nav\"><a href=\"/\">\u2190 Groceryslim</a>"
     ],
     [
       "<title>Spoilage Tracker</title>",
-      "<title>Spoilage Tracker — Groceryslim</title>"
+      "<title>Spoilage Tracker \u2014 Groceryslim</title>"
     ],
     [
-      "<title>Barcode Inventory — Spoilage Tracker</title>",
-      "<title>Barcode Inventory — Groceryslim</title>"
+      "<title>Barcode Inventory \u2014 Spoilage Tracker</title>",
+      "<title>Barcode Inventory \u2014 Groceryslim</title>"
+    ],
+    [
+      "import \\* as coposAmend from \"\\\\./copos_amend\\\\.js\";\\n",
+      ""
     ],
     [
       "import \\* as coposSim from \"\\./copos_sim\\.js\";\\nimport \\* as coposBridge from \"\\./copos_bridge\\.js\";\\n",
@@ -178,7 +182,8 @@
         "commit": "63b916b",
         "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal",
         "resolutions": {
-          "README.md": "strip-resolutions/spoilage-tracker/README.md"
+          "README.md": "strip-resolutions/spoilage-tracker/README.md",
+          "web/src/index.js": "strip-resolutions/spoilage-tracker/web/src/index.js"
         }
       }
     ]
@@ -266,6 +271,7 @@
     "web/tests/copos*.test.mjs",
     "web/migrations/0010_copos.sql",
     "web/migrations/0012_drop_copos_from_main.sql",
-    "web/tests/fixtures/copos-itemdb.xlsx"
+    "web/tests/fixtures/copos-itemdb.xlsx",
+    "web/migrations/0018_copos_amend_backups.sql"
   ]
 }
