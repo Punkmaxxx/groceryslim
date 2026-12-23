@@ -31,6 +31,25 @@ Spoiled stock can be **marked thrown away**: selecting an entry and pressing
 confirm the row stays visible with **strikethrough**, stock/report quantities
 subtract the thrown units, and fully thrown entries drop out of reports.
 
+**Merged shelf/backstock listing + Details + shared notes.** Shelf and backstock
+lots for the same product and expiration date are shown as **one listing row**
+(Stock column shows remaining units, Shelf / Back column shows `S n · B n`);
+multiple entries only appear when the same product has **different expiration
+dates**. Select a row and press **Details…** (or double-click) to see every
+shelf/backstock lot for that date, edit/throw away/delete individual lots, and
+edit a **shared note** (shown on the row and synced to D1) to tell other
+workers or managers what action is needed. Single-click selection updates the
+row highlight in place (desktop web double-click also works). Desktop
+edits/throws/deletes on a merged multi-lot row open Details so the right lot
+can be chosen; the CLI `--list` prints grouped rows with `S n B n` and notes.
+
+**Admin-only Audit stock…** is a quick recount path for admins (no inventory
+check wizard): select a row, enter the new shelf and backstock counts, and
+save. It replaces that product/date's lots, keeps the shared note, mirrors
+Barcode Inventory shelf/backstock/total stock, logs an `audit-stock` history
+entry and is undoable. Non-admin accounts see the button disabled and the web
+endpoint rejects them with 403.
+
 Each entry goes into a spoilage store and shows up in an **expiration status
 list** (Expired / Today / Tomorrow / In N days). Spoilage is an extension of
 the scanner inventory: every stock-changing operation (delivery check-in,
@@ -41,15 +60,17 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Current status (2026-12-22)
+## Current status (2026-12-23)
 
-- Cloudflare Worker + D1 `spoilage-tracker-db` (migrations `0001`–`0017` applied, latest `0017_manually_populated.sql`).
-- Tests: web `npm test` **74/74**; desktop `test_spoilage` **47/47**; `barcode-inventory` **168/168**.
-- Latest web/desktop changes: **Barcode Inventory audit inventory override dialog + Spoilage check deep link** (`/api/spoilage/stock?upc=…` dated stock lookup, `/spoilage/?inventory_check=…` prefilled inventory-check deep link and desktop `--inventory-check/--shelf/--backstock/--total` args; web Worker `REDACTED-DEPLOYMENT-ID`, shell v48), **inventory-check confirm dialog + absolute Barcode Inventory stock parity**, multi-user workflow (Finished tasks, Aisle reset label, Inbox read/clear fixes), price batches with auto-detect aisle add-line, category parity/approval layer + responsive audit modal (web/desktop parity), inventory table SRP/Cost/Vendor compact fixed columns and wider layout.
+- Cloudflare Worker + D1 `spoilage-tracker-db` (migrations `0001`–`0017` applied, latest `0017_manually_populated.sql`; `0019_spoilage_entry_notes.sql` adds the `note` column and `0020_report_schedule.sql` adds `report_settings`, both applied via `d1 execute`).
+- Tests: web `npm test` **85/85**; desktop `test_spoilage` **57/57**; `barcode-inventory` **168/168**.
+- Latest web/desktop changes: **Report email recipients + schedule reliability** (shared D1 `report_recipients` list now sends every saved address on both scheduled runs and manual **Send email**; every address on the list gets daily and manual messages, with fallback to `DAILY_EMAIL_TO` only when the saved list is empty. The recipient dialog now has **Send time** (24h, store time) and **Frequency** — 2x a day, 1x a day, 1x 3 days, 1x week. D1 `report_settings` stores the schedule and `last_sent_at`/`last_sent_date`; the Worker's native Cloudflare cron trigger `*/15 * * * *` calls `scheduled()`, which checks the saved schedule due gate; the GitHub workflow is an hourly backup + manual dispatch with force. Desktop `RecipientsDialog` edits local recipients/time/frequency and syncs the shared cloud list + schedule when cloud sync is connected; desktop manual SMTP sends refresh the cloud effective list and mark the shared schedule; desktop local auto-check skips while cloud sync is connected to avoid duplicates, and offline desktop/CLI honor the selected frequency. Web Worker `REDACTED-DEPLOYMENT-ID`, shell v52; production manual send verified delivered to both listed recipients), **merged shelf/backstock listing + Details + shared entry notes + admin-only Audit stock recount** (same product+date shelf/back lots combine into one row showing `S n · B n` and a note; multiple rows only for different date lots; Details… lists both locations with per-lot edit/throw/delete and shared note save; double-click works on desktop web too because row selection now updates in place instead of rebuilding the table; admin Audit stock replaces date lots without the wizard, preserves notes, mirrors Barcode Inventory and is undoable; CLI grouped list), **Barcode Inventory audit inventory override dialog + Spoilage check deep link** (`/api/spoilage/stock?upc=…` dated stock lookup, `/spoilage/?inventory_check=…` prefilled inventory-check deep link and desktop `--inventory-check/--shelf/--backstock/--total` args), **inventory-check confirm dialog + absolute Barcode Inventory stock parity**, multi-user workflow (Finished tasks, Aisle reset label, Inbox read/clear fixes), price batches with auto-detect aisle add-line, category parity/approval layer + responsive audit modal (web/desktop parity), inventory table SRP/Cost/Vendor compact fixed columns and wider layout.
 
 ## Features
 
 - **Desktop spoilage log** — scan-to-log expiration dates and incoming stock with delivery and inventory-check modes, including the final **“Confirm this is all the stock”** step before an inventory check saves.
+- **Merged shelf/backstock listing + Details + shared notes** — same product and expiration date lots combine into one row (Stock remaining; Shelf / Back `S n · B n`); multiple rows only for distinct date lots. Details… lists every shelf and backstock lot, allows per-lot Edit / Throw away / Delete, and edits a shared up-to-1000-character note shown on the row to flag action needed for workers/managers. Notes are saved to every lot in the date group, sync desktop↔D1, appear in exports/search/CLI list and are preserved by inventory checks and stock audits.
+- **Admin-only Audit stock…** — quick shelf/backstock recount without the wizard: admin selects a listing row, enters new shelf and backstock totals, and saves. Replaces that date's lots, preserves the shared note, mirrors Barcode Inventory shelf/backstock/total stock, logs `audit-stock` edit history and supports Undo. Permission `canAuditStock` is admin-only in web/desktop UI and enforced server-side (`POST /api/expirations/audit-stock` returns 403 for non-admins).
 - **Barcode Inventory audit override link** — Barcode Inventory's Audit inventory mode now shows an Override stock count dialog; when the confirmed total conflicts with Spoilage Tracker dated stock it prompts a Spoilage check and links directly to this app's Inventory check with the item/totals prefilled (web opens `/spoilage/?inventory_check=UPC&shelf=S&backstock=B&total=N`; desktop launches `spoilage_app.py --inventory-check UPC --shelf S --backstock B --total N`). The web Worker also exposes `GET /api/spoilage/stock?upc=…` for that dated-stock comparison.
 - **Barcode Inventory absolute stock parity** — Spoilage Tracker is an extension of the barcode scanner inventory. Confirmed inventory checks replace the location's lots, then set the matching Barcode Inventory product to the exact same shelf stock, backstock and total quantity on hand (`shelf_stock`, `back_stock`, `quantity_on_hand`). Delivery check-ins, edits, thrown-away marks, deletes, undos and desktop cloud syncs mirror the resulting remaining totals too. On desktop this writes the matching local `barcode-inventory/databases/<aisle>.db` product row directly and lets the next spoilage cloud sync update D1; on web the Worker updates `inventory_products` in D1 with optimistic revision CAS and per-field metadata. If the inventory row is missing/deleted the check still reports it clearly instead of silently claiming parity.
 - **Undo changes…** — per-user query window listing the last 10 spoilage edits with multi-select undo (newest-first for selected entries; delivery adds, edits, thrown-away marks, deletes, inventory checks); older undos refuse when a newer edit changed the same fields, and restored entries sync back to D1.
@@ -59,13 +80,13 @@ daily email is the same week report in plain text + color-coded HTML.
 - **Price batches (shared web + desktop)** — manager/admin **Price batches** workbench stages SRP/Cost changes per aisle product (UPC) with new/base/previous values, draft editing, admin approval, optional effective date → scheduled auto-apply when due (plus manual apply), rollback skipping products changed since apply, and audit attribution. Entirely catalog-based. Desktop button lives inside **Workflow…**. Price-batch add-line accepts **Auto-detect aisle (by UPC)** (web default; desktop first option), preserves failed form entries, and wrong-aisle errors name the actual aisle.
 - **Multi-user workflow (shared web + desktop)** — roles admin / manager / staff / readonly with per-aisle none/read/write/manage permissions, assignable tasks (counts, markdowns, aisle resets, receiving, custom; statuses open/in progress/blocked/finished; priority, assignee, aisle, optional UPC, due date, description), an explicit **Finished tasks** filter/button (web and desktop) plus All tasks so completed work stays easy to find, notes with `@mentions`, and a shared Inbox for task assignments/updates/mentions/edit conflicts plus relevant activity. Inbox shows unread items by default with a **Show read** toggle; **Mark read / Mark all read** persist, and notifications for tasks marked finished/deleted clear automatically (server excludes them from the Inbox/unread count and marks them read). Optional per-user email notifications via the Worker/Brevo path. Desktop apps get a **Workflow…** window with named-user sign-in cached in git-ignored `workflow-session.json` (mode 0600, passwords never saved; last-known identity offline fallback); web adds header **Inbox / Tasks / Users** with unread badge. Admin-only user/aisle/email editor; manager metadata/delete/task permissions within assigned aisles; staff stock/task/comment actions.
 - **Admin-only Access log** — header **Access log** button + modal (web) and **Workflow… → Access log** tab (desktop) for admin accounts only: **site access** entries from `site_access_log` (authenticated page loads logged server-side via Worker `run_worker_first=true`, plus successful sign-ins) merged with the global **change log** from `activity_log` (database edits, tasks, notes/@mentions, imports, price batches, category approvals, user admin, etc.; no-op syncs hidden). Filter All / Site access / Changes + search user/action/target/details; server `GET /api/admin/access-log` requires a signed-in admin session (manager/staff/readonly 403; machine sync token refused). Migration `0016_site_access_log.sql`; desktop shared `workflow_ui.py` + `workflow_client.py` parity; admin UI never renders the button/tab for non-admins.
-- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestNotFoundHighlight`/`TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 74/74, inventory 168/168).
-- **Shared desktop workflow session refresh** — `workflow_ui.WorkflowWindow` now calls `WorkflowClient.restore()` on open/refresh for cached-but-not-yet-signed-in sessions, eliminating the false “offline / sign in required” banner; `workflow_ui.py` and `workflow_client.py` remain byte-identical between apps. Inventory desktop `DetailPopover` paste replaces selected text in Entry/Text fields (Ctrl+V / Shift+Insert / <<Paste>>). Tests inventory 168/168.
+- **Manually populated flag (edit dialog only)** — products keep their `lookup_status` (found/not_found) but gain a `manually_populated` flag (D1 migration `0017_manually_populated.sql`; desktop SQLite auto-adds the column). A checkbox in the product edit/details dialog only — web `#pfManuallyPopulated`, desktop `DetailPopover` after Discontinued — marks a product as **Manually populated**, which hides the automatic Found / Not found highlight: web rows lose the yellow `level-notfound` background and show a neutral **Manual** status cell with secondary-color text (for both found and not_found products); the desktop main table has no Lookup column but applies the same pale-yellow `not-found` row tag (`#FFF8E1` / `#5C4A00`) to `not_found` products unless this box is ticked (unchecking restores the highlight); the detail badge shows **✎ Manually populated**. The checkbox saves through the normal PATCH/`update_fields` path (per-field `base_fields` conflict checks, undo history, activity log, cloud sync `edit_product`/pull, exports), preserves `lookup_status` and does not add any table-toggle control; unchecking restores the normal Found / Not found display. Staff/readonly cannot toggle metadata; implemented in web `src/inventory.js`/`src/inventory_products.js`/`src/fields.js`/`src/sync.js`/`public/inventory/app.js` + `index.html` and desktop `inventory_db.py`/`scanner_app.py`/`cloud_agent.py`; tests web `tests/manual-populated.test.mjs` + `tests/fields.test.mjs`, desktop `TestNotFoundHighlight`/`TestManualPopulatedGui`/`TestInventoryDB`/`TestCloudAgent`/`TestUndoHistory` (web 89/89, inventory 165/165).
+- **Shared desktop workflow session refresh** — `workflow_ui.WorkflowWindow` now calls `WorkflowClient.restore()` on open/refresh for cached-but-not-yet-signed-in sessions, eliminating the false “offline / sign in required” banner; `workflow_ui.py` and `workflow_client.py` remain byte-identical between apps. Inventory desktop `DetailPopover` paste replaces selected text in Entry/Text fields (Ctrl+V / Shift+Insert / <<Paste>>). Tests inventory 165/165.
 - **Thrown-away tracking** — partial or full throws reduce stock/reports, show struck-through rows and remaining units.
 - **Expiration status list + 7-day report** with color coding, search, sorting, CSV/JSON export and red-flag notices for large quantities expiring in 3-4 days.
 - **Email reports** — color-coded week report, admin-managed recipients and daily automatic sending.
 - **Inventory web table columns** — `/inventory/` shows sortable **SRP, Cost, Vendor** columns compactly at the right of Size (vendor after cost) with fixed compact column widths (Size 92px, SRP/Cost 52px, Vendor 76px; Product takes remaining width); desktop layout up to 1600px, fits 1280/1440 without horizontal scroll; mobile cards keep the 3-row essentials (SRP/Cost/Qty; vendor in mobile Table mode).
-- **Resizable inventory table columns (web)** — drag the right edge of any `/inventory/` header (`.col-resizer`, visible accent line on hover) to resize that column; column widths persist per browser in `localStorage` (`inventory_column_widths_v1`) and exact pixel table width keeps all columns stable while Product absorbs compact-column deltas. Double-click a handle to reset that column to its default; header sorting still works (resize clicks are guarded and labels live in `.th-label` so handles survive re-renders). Tested in `tests/inventory-columns.test.mjs` (web **74/74**); production Worker `REDACTED-DEPLOYMENT-ID`, shell `spoilage-tracker-shell-v48`.
+- **Resizable inventory table columns (web)** — drag the right edge of any `/inventory/` header (`.col-resizer`, visible accent line on hover) to resize that column; column widths persist per browser in `localStorage` (`inventory_column_widths_v1`) and exact pixel table width keeps all columns stable while Product absorbs compact-column deltas. Double-click a handle to reset that column to its default; header sorting still works (resize clicks are guarded and labels live in `.th-label` so handles survive re-renders). Tested in `tests/inventory-columns.test.mjs` (web **105/105**); production Worker `REDACTED-DEPLOYMENT-ID`, shell `spoilage-tracker-shell-v51`.
 - **Cloud apps at `store.example.invalid`** — `/spoilage/` and `/inventory/` share one login, D1 database and reference catalogue.
 - **Inventory product fields** — SRP, Cost, Vendor, Shelf stock, Back stock and a **Discontinued / no longer available** flag (kept in the database for reference; web inventory shows it in product details and as a row badge), with an edit-window recount warning when shelf + back does not equal quantity on hand.
 - **Multi-select bulk actions & category management** — desktop and web inventory apply `+1`/`−1` quantity, category changes, discontinued toggles, delete, re-lookup and **Move to:** another aisle database (with optional discontinued status) across selected rows; both have a **Manage categories…** dialog to rename a category across every database or delete it when unused (desktop updates all local DBs and syncs a single category op; web uses admin `PATCH`/`DELETE /api/inventory/categories`).
@@ -109,14 +130,36 @@ daily email is the same week report in plain text + color-coded HTML.
   B totals when the location is chosen (defaults 0 if absent). The desktop CLI
   accepts `--inventory-check UPC --shelf S --backstock B --total N` and does
   the same on startup.
-- **Expiration status list** — every entry with Status, Expires, UPC/EAN,
-  Product, Brand, Category, Stock, Location, Source and Logged columns.
-  Color codes: **today red, tomorrow orange, in 2 days yellow** (expired dark
-  red), sorted by expiration date by default, and **sortable by any heading**
-  (click for ascending ▲, click again for descending ▼). Live search across
-  product/brand/UPC/category/source; **Reference database** dropdown filters by
-  aisle. A header red-flag notice appears when a product has ≥12 units expiring
-  in days 3-4.
+- **Expiration status list** — shelf and backstock lots for the same product
+  and expiration date render as **one merged row** with Status, Expires,
+  UPC/EAN, Product, Brand, Category, Stock (total remaining), **Shelf / Back**
+  (`S n · B n`), **Note**, Source and Logged columns. Different expiration
+  dates remain separate rows. Color codes: **today red, tomorrow orange, in 2
+  days yellow** (expired dark red), sorted by expiration date by default, and
+  **sortable by any heading** (click for ascending ▲, click again for
+  descending ▼). Live search across product/brand/UPC/category/source/note;
+  **Reference database** dropdown filters by aisle. A header red-flag notice
+  appears when a product has ≥12 units expiring in days 3-4.
+- **Details… (merged entry details + shared note)** — toolbar **Details…** or
+  double-click opens `EntryDetailsDialog`: product/UPC/date summary, total
+  remaining, shelf/backstock splits, and a per-lot list identifying each
+  Shelf/Backstock lot, quantity, remaining/thrown units, entry mode and logged
+  time. Each lot has **Edit lot… / Throw away… / Delete lot** buttons (honoring
+  role permissions and `canDeleteSpoilage`), and the dialog edits the shared
+  **Note** (max 1000 characters) shown on the listing row; saving writes that
+  note to every lot in the product/date group, logs `note-edit` history and
+  supports undo. Web parity: `#detailsModal` in `/spoilage/`.
+- **Audit stock… (admin-only quick recount)** — admin-only `canAuditStock`
+  toolbar button (also disabled without a selected row) opens
+  `StockAuditDialog` prefilled with that date's current shelf/backstock
+  totals. Confirming whole-number counts without the inventory-check wizard
+  atomically replaces that product/date's lots (zero clears them), preserves
+  the shared note, logs `audit-stock` history/undo, and mirrors Barcode
+  Inventory shelf/backstock/total (`shelf_stock`, `back_stock`,
+  `quantity_on_hand`) on desktop and web; audit recap warns if the Barcode
+  Inventory row is missing. Non-admins are blocked in UI and web returns 403.
+- **Mark thrown away** — select an entry and press **Thrown away…**; a merged
+  multi-lot listing opens Details so a specific lot can be chosen.
 - **Undo changes… (per-user recent edits)** — the toolbar has an **Undo
   changes…** button (web: `/spoilage/` toolbar) that opens a query window
   listing the last 10 edits by the signed-in user (desktop: OS login unless
@@ -131,7 +174,8 @@ daily email is the same week report in plain text + color-coded HTML.
   `restore` flag in the desktop↔D1 sync payload so an undone delete resurrects
   the tombstoned D1 entry (rows awaiting restore are protected from the deleted
   list until acknowledged).
-- **Mark thrown away** — select an entry and press **Thrown away…**; a popup
+- **Mark thrown away** — select an entry and press **Thrown away…**; a merged
+  multi-lot listing opens Details so a specific lot can be chosen. A popup
   asks **How many units were thrown away?** (prefilled with the full entry
   quantity when unmarked, or the current thrown amount when already marked;
   enter 0 to clear the mark). Confirm writes `thrown_away` (cannot exceed the
@@ -161,12 +205,18 @@ daily email is the same week report in plain text + color-coded HTML.
 - **Export** the current list to CSV or JSON (includes enriched product
   fields + computed `days_until` / `status`).
 - **Email reports** — **Send email** sends the coming-week expiring report
-  immediately (plain text + color-coded HTML tables: today red, tomorrow
-  orange, in 2 days yellow, plus a red-flag banner), and the app checks the
-  configured `daily_time` every few seconds while open so it sends
-  automatically once per day (also available as CLI `--email` / `--daemon`).
-  **Email recipients…** edits the desktop running recipient list
-  (`to_addrs` in `spoilage-mail.json`, admin-editable web equivalent below).
+  immediately to every recipient on the list (plain text + color-coded HTML
+  tables: today red, tomorrow orange, in 2 days yellow, plus a red-flag
+  banner). **Email recipients…** (titled **Report email recipients &
+  schedule**) edits the running recipient list (`to_addrs` in
+  `spoilage-mail.json`), send time (24h store time) and frequency (2x a day,
+  1x a day, 1x 3 days, 1x week). When cloud sync is connected the dialog also
+  loads/saves the shared D1 list + schedule, desktop manual sends refresh the
+  cloud effective list and mark the shared schedule, and the desktop
+  auto-check stays out of the way while the Worker cron sends daily mail to
+  avoid duplicates. Without cloud sync the desktop app auto-sends on the
+  saved schedule while open; frequency also applies to CLI `--daemon`.
+  Every listed address receives both scheduled and manual emails.
 - **Two-way cloud sync + backup** — entries sync both ways with the D1 cloud
   app via `POST /api/sync/spoilage` (stable `client_key`s, per-field conflict
   checks, tombstones), and the spoilage database, reference snapshot and
@@ -175,18 +225,22 @@ daily email is the same week report in plain text + color-coded HTML.
   stays open) and once more just before the app exits. Stock-changing desktop
   syncs also return the affected UPCs so the local scanner databases mirror
   their stock; the server mirrors changed UPCs onto D1 `inventory_products`.
-- **Cloud daily email + admin recipient list** — the D1-backed Worker
-  endpoint (`/api/run-daily-email`, Brevo HTTP API) is the primary daily
-  sender with a GitHub Actions workflow in the data repo (no laptop needed);
-  it falls back to the older snapshot SMTP sender if the D1 endpoint is
-  unavailable or unconfigured. The report covers the coming 7 days with
-  color-coded HTML tables and red flags. Admins can open **Report
-  recipients…** in `/spoilage/` to maintain the shared running recipient list
-  in D1 (`report_recipients`; falls back to `DAILY_EMAIL_TO` when empty) and
-  press **Send email** to send the week report immediately. Brevo domain
-  authentication (`store.example.invalid`) is completed in production and the
-  Worker `BREVO_API_KEY` secret is installed. Can be triggered manually,
-  including dry-run previews.
+- **Cloud daily email + admin recipient list + schedule** — the D1-backed
+  Worker endpoint (`/api/run-daily-email`, Brevo HTTP API) sends on the saved
+  schedule and a native Cloudflare cron trigger (`*/15 * * * *`) checks due
+  slots every 15 minutes (no laptop needed); the GitHub Actions workflow is a
+  backup trigger (hourly + manual dispatch with force) and falls back to the
+  older snapshot SMTP sender only if the D1 endpoint is unavailable or
+  unconfigured. The report covers the coming 7 days with color-coded HTML
+  tables and red flags. Admins open **Report recipients & schedule** in
+  `/spoilage/` (or the desktop dialog) to maintain every recipient on the
+  shared D1 running list (`report_recipients`; falls back to `DAILY_EMAIL_TO`
+  only when empty) and choose send time + frequency (2x a day, 1x a day, 1x 3
+  days, 1x week; D1 `report_settings`); every address receives both scheduled
+  and manual **Send email** messages. Brevo domain authentication
+  (`store.example.invalid`) is completed in production and the Worker
+  `BREVO_API_KEY` secret is installed. Can be triggered manually, including
+  dry-run previews and `?force=1`.
 - **Separate spoilage store, linked inventory stock** — runtime expiration
   lots live in `spoilage.db` next to the scripts (git-ignored). The store is
   separate, but stock-changing Spoilage operations deliberately mirror their
@@ -334,10 +388,11 @@ writes queue in an outbox with idempotent `op_id`s and sync automatically when
 the connection returns. The inventory web app also persists its per-database
 lookup backlog in D1 (`inventory_lookup_queue`) and drains it while the page is
 open / when it is reopened, matching the desktop scanner's per-database queue.
-Pending lookups are also drained when no page is open: a free GitHub Actions
-workflow in the private data repo pings the Worker's protected
-`/api/run-cron` endpoint every 5 minutes with `CRON_SECRET` (a native
-Cloudflare cron trigger remains optional). The `spoilage-tracker` desktop app
+Pending lookups are also drained when no page is open: the Worker's native
+Cloudflare cron trigger runs `scheduled()` every 15 minutes (lookup drain,
+due price batches and the report email schedule), and the private data repo's
+GitHub Actions workflow remains a backup ping to the protected `/api/run-cron`
+endpoint with `CRON_SECRET`. The `spoilage-tracker` desktop app
 remains a local-first SQLite copy; the sibling `barcode-inventory` desktop app
 now has a background local-mode adapter (`cloud_agent.py`) that pulls the
 cloud change feed (`/api/sync/changes`) into its local SQLite databases and
@@ -663,17 +718,23 @@ Create a git-ignored `spoilage-sync.json` next to the scripts from
   `spoilage-sync.json` exists (or `enabled=false`), cloud sync is off and
   nothing leaves the laptop. D1 sync requires `web_url` plus a token.
 
-## Cloud daily email (D1 report + Brevo HTTP API, GitHub Actions scheduler)
+## Cloud daily email (D1 report + Brevo HTTP API, Cloudflare cron + GitHub fallback)
 
-The private data repo `YOUR-ORG/spoilage-tracker-data` runs
-`.github/workflows/daily-email.yml` every day at **11:00 UTC (6:00 AM EST)**
-and on manual dispatch. It first calls the production Worker's protected
-endpoint (source of truth = D1 `expirations` + `reference_products`):
+The Worker has a native Cloudflare cron trigger (`[triggers] crons =
+["*/15 * * * *"]` in `web/wrangler.toml`) that runs `scheduled()` every
+15 minutes: it drains the lookup queue, applies due price batches, and checks
+the saved report email schedule. The private data repo
+`YOUR-ORG/spoilage-tracker-data` also runs
+`.github/workflows/daily-email.yml` hourly as a backup trigger and on manual
+dispatch (with a `force` input that defaults true); scheduled GitHub runs
+call the same schedule-gated endpoint and skip (`sent:false,
+skipped:"not_due"`) instead of double-sending. The Worker endpoint:
 
 ```bash
 curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
   https://store.example.invalid/api/run-daily-email
 # preview only (no email): add ?dry=1
+# bypass saved schedule/time (manual test): add ?force=1
 ```
 
 - Worker vars/secrets: `DAILY_EMAIL_FROM` (var, e.g.
@@ -685,14 +746,34 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
   subject/text/HTML/count plus `red_flags` and recipient config without
   sending; `?days=N` overrides the `REPORT_DAYS` window (default `6` = the
   coming 7-day week: today + next 6, `America/New_York`).
-- **Recipient running list (admin-editable):** D1 table `report_recipients`;
-  admins open **Report recipients…** in `/spoilage/` (`GET/PUT/POST
+- **Recipient running list + schedule (admin-editable):** D1 tables
+  `report_recipients` and `report_settings` (migration `0020_report_schedule.sql`;
+  default send time `07:00`, frequency `daily`, timezone `STORE_TZ`
+  (`America/New_York` in production); stores `last_sent_at`/`last_sent_date`).
+  Admins open **Report recipients & schedule** in `/spoilage/` (`GET/PUT/POST
   /api/report/recipients`) and **Send email** (`POST /api/report/send-email`).
-  When the saved list is non-empty it is used by both the daily cron endpoint
-  and the Send email button; when empty the Worker falls back to
-  `DAILY_EMAIL_TO`. Recipient changes and manual sends are written to the
-  activity log. `RED_FLAG_UNITS` (default `12`) controls the 3-4 day red-flag
-  threshold used in report/email/UI.
+  The dialog edits the recipient list (one per line/comma), send time (24h
+  store time) and frequency: **2x a day** (chosen time + 12 hours), **1x a
+  day**, **1x 3 days**, or **1x week** (interval anchored on the last sent
+  local date). GET returns `schedule:{send_time,frequency,frequency_label,timezone,last_sent_at,last_sent_date}`;
+  PUT accepts `{emails:[…], send_time:"HH:MM", frequency:"twice_daily"|"daily"|"every_3_days"|"weekly"}`
+  and validates everything before replacing the list. Every address on the
+  saved list receives both scheduled daily runs and manual **Send email**
+  messages; when the saved list is empty the Worker falls back to
+  `DAILY_EMAIL_TO`. Recipient/schedule changes, scheduled sends, manual sends
+  and desktop `POST /api/report/mark-sent` markers are written to the activity
+  log. `POST /api/run-daily-email` checks the schedule due gate before
+  sending (unless `?force=1`); a successful send records `last_sent_at` and
+  `last_sent_date` so repeated cron pings and manual sends do not duplicate.
+  The desktop **Report email recipients & schedule** dialog edits local
+  `spoilage-mail.json` (recipients, `daily_time`, `frequency`, `daily_auto`)
+  and syncs the same list/schedule to the cloud when cloud sync is connected;
+  desktop manual SMTP sends refresh the cloud effective list and mark the
+  shared schedule. Desktop `_check_scheduled_email` skips local auto-send while
+  cloud sync is connected (Worker cron owns delivery); offline/no-cloud
+  desktop auto-check and CLI `--daemon` honor the selected frequency.
+  `RED_FLAG_UNITS` (default `12`) controls the 3-4 day red-flag threshold used
+  in report/email/UI.
 - The email content mirrors the desktop week report: Today/Tomorrow/In N days
   for 7 days, color-coded HTML rows (today `#fee2e2` red, tomorrow `#ffedd5`
   orange, in 2 days `#fef9c3` yellow) with a color key, and a red-flag banner
@@ -747,21 +828,26 @@ of failing.
   and watch it with `gh run list -R YOUR-ORG/spoilage-tracker-data` /
   `gh run view <id> -R YOUR-ORG/spoilage-tracker-data`.
 - **Change the schedule:** edit the `cron:` line in
-  `.github/workflows/daily-email.yml` (UTC; `0 11 * * *` = 6 AM Eastern
-  Standard, 7 AM Eastern Daylight). GitHub Actions cron can start a few
-  minutes late.
+  `.github/workflows/daily-email.yml` (hourly backup; Cloudflare native cron
+  every 15 minutes is the primary trigger and reads the saved store-time
+  schedule/frequency). GitHub Actions cron can be delayed by load, so it only
+  sends when the Worker says the slot is due (`?force=1` for manual dispatch).
+  Production manual send via the Worker was verified delivered to both saved
+  recipients in Brevo event logs.
 - **What triggers the cloud copy being fresh:** the D1 path is always
   current (no desktop upload needed). The fallback snapshot is refreshed by
   the desktop app when changes happen / on exit. If the laptop is off and
   the fallback is active, it sends the last uploaded snapshot.
 - GitHub Actions includes 2,000 free minutes/month on private repos. The
-  daily email job itself uses only a few seconds per day, but the
+  daily email job itself uses only a few seconds per day; the
   `lookup-queue-drain.yml` workflow is scheduled every 5 minutes (GitHub's
   minimum, often delayed in practice) and each run bills at least 1 minute
   — if it fires every slot that is up to ~8,640 minutes/month, which can
-  exhaust the private-repo allowance. Watch usage, or replace/augment it with
-  a free external scheduler (e.g. cron-job.org) hitting `/api/run-cron` with
-  the same Bearer token. Scheduled workflows in *public* repos are
+  exhaust the private-repo allowance. The Worker's native Cloudflare cron
+  every 15 minutes handles scheduled report email + queue drain + due price
+  batches without GitHub minutes; keep the GitHub workflows as backup/manual
+  triggers or reduce their frequency if the private-repo allowance matters.
+  Scheduled workflows in *public* repos are
   auto-disabled after 60 days without repo activity — the data repo is
   private, and a manual `workflow_dispatch` re-runs it anytime.
 
@@ -861,6 +947,7 @@ CREATE TABLE expirations (
     location        TEXT NOT NULL DEFAULT 'backstock', -- shelf | backstock
     entry_mode      TEXT NOT NULL DEFAULT 'delivery',  -- delivery | inventory
     thrown_away     INTEGER NOT NULL DEFAULT 0, -- units thrown away/spoiled
+    note            TEXT NOT NULL DEFAULT '',   -- shared note for the upc+expiration_date group (max 1000)
     recorded_at     TEXT NOT NULL,
     updated_at      TEXT NOT NULL,
     client_key      TEXT,                       -- stable desktop<->D1 sync key
@@ -892,9 +979,9 @@ name in barcode-inventory shows up here automatically.
 
 | File | Purpose |
 |---|---|
-| `spoilage_app.py` | Tkinter GUI: scanner-burst detection, mode selector, status table (color + strikethrough thrown tags), `ExpiryDialog` (delivery date + units + location + current stock), `InventoryCheckDialog` (location → total → lot loop), `ThrowawayDialog` (units thrown away), `RecipientsDialog`, `ReportDialog`, export, reference filter |
+| `spoilage_app.py` | Tkinter GUI: scanner-burst detection, mode selector, status table (merged shelf/backstock rows, Shelf / Back split, shared note column, color + strikethrough thrown tags), `ExpiryDialog`, `InventoryCheckDialog` (location → total → lot loop), `EntryDetailsDialog` (per-lot list + shared note), `StockAuditDialog` (admin quick recount), `ThrowawayDialog`, `RecipientsDialog`, `ReportDialog`, export, reference filter |
 | `spoilage_cli.py` | Terminal CLI: interactive scan/expiry prompting plus `throw <id> <units>`, `--report` / `--list` / `--stats` / `--export`, `--email`, `--daemon`, `--sync` |
-| `spoilage_db.py` | Reference catalogue reader (dir or JSON snapshot), spoilage SQLite store + `meta`, date/quantity validation, location/inventory-check replacement, thrown-away tracking + remaining quantity, current stock, status rules, red-flag grouping, daily report text, export rows |
+| `spoilage_db.py` | Reference catalogue reader (dir or JSON snapshot), spoilage SQLite store + `meta`, date/quantity validation, location/inventory-check replacement, thrown-away tracking + remaining quantity, `group_entries` merged shelf/backstock grouping + shared `note`/`combine_notes`, `audit_stock` quick recount, current stock, status rules, red-flag grouping, daily report text, export rows |
 | `spoilage_mail.py` | SMTP config (`spoilage-mail.json`/env), plain+HTML report email, send, daily-schedule helpers |
 | `spoilage_sync.py` | D1 two-way sync (`cloud_sync_now`/`resolve_cloud`, per-field base merge, tombstones) + GitHub Contents backup (`sync_now`/`build_bundle`); config/token resolution |
 | `spoilage-mail.example.json` | Template for git-ignored `spoilage-mail.json` |
@@ -906,14 +993,14 @@ name in barcode-inventory shows up here automatically.
 | `web/public/camera-scan.js` | Shared mobile camera scanner overlay: mobile detection, `getUserMedia`, viewfinder + torch/flip, native BarcodeDetector + ZXing WASM fallback, permission recovery |
 | `web/public/camera-scan.css` | Camera overlay + mobile-only app redesign (scan card, card tables, bottom action bar, bottom-sheet modals, safe areas) |
 | `web/public/vendor/` | Self-hosted barcode-detector IIFE + `zxing_reader.wasm` (+ third-party licenses) |
-| `web/tests/` | Node test suite (`npm test`, 74 tests): fields/conflicts/meta/notices, lookup parity, offline outbox, report/recipients/mapEntry, camera mobile detection, session cookies, undo history, inventory all-databases + data quality, resizable inventory columns, stock-parity mirroring, price batches draft/approval/schedule/apply/rollback/permissions, category parity/audit/approval preview+apply/reject, multi-user workflow roles/per-aisle/tasks/notes/inbox/conflict+email, admin-only access log (page-load/login logging, merged change feed, filters, 403/token denial), manual-populated |
+| `web/tests/` | Node test suite (`npm test`, 85 tests): fields/conflicts/meta/notices, lookup parity, offline outbox, report/recipients/mapEntry/groupEntries/schedule due-gates + handler delivery tests, shared notes, admin audit stock + parity, camera mobile detection, session cookies, undo history, inventory all-databases + data quality, price batches draft/approval/schedule/apply/rollback/permissions, category parity/audit/approval preview+apply/reject, multi-user workflow roles/per-aisle/tasks/notes/inbox/conflict+email, admin-only access log |
 | `HANDOFF.md` | Handoff notes: cloud architecture, deploy/run, offline/sync, pitfalls, next steps |
 
 ## Tests
 
 ```bash
-xvfb-run -a python3 -m unittest test_spoilage -v   # 39 tests (36 headless + 3 Xvfb workflow GUI tests; skips GUI without DISPLAY)
-cd web && npm test                     # 74 Node tests (all web suites incl. bridge, price batches, category changes, workflow)
+xvfb-run -a python3 -m unittest test_spoilage -v   # 55 tests (including Xvfb workflow GUI tests; skips GUI without DISPLAY)
+cd web && npm test                     # 105 Node tests (all web suites incl. merge/notes/audit stock, bridge, price batches, category changes, workflow)
 ```
 
 ## Notes & limits
@@ -921,8 +1008,10 @@ cd web && npm test                     # 74 Node tests (all web suites incl. bri
 - This app is for **existing products**: create/identify products with the
   barcode-inventory scanner app first; then scan them here to log expiration
   dates and incoming stock.
-- Multiple entries per UPC are allowed (different expiration dates/batches
-  from different deliveries) — each scan adds a new batch row.
+- Shelf and backstock lots for the same UPC + expiration date are shown as one
+  merged listing row; multiple rows per UPC appear when expiration dates
+  differ (each distinct date lot stays separate). Raw rows remain one lot per
+  location/entry so stock parity and per-lot Details actions stay exact.
 - Anomaly detection (repeatedly spoiled cases, etc.) is planned for a later
   iteration; the entry log (upc, date, stock, timestamp, source) is the base
   data for it.

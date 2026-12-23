@@ -6,6 +6,7 @@ import {
 } from "./util.js";
 import * as spoilage from "./spoilage.js";
 import * as stockParity from "./stock_parity.js";
+import * as coposAmend from "./copos_amend.js";
 import * as inv from "./inventory.js";
 import * as invprod from "./inventory_products.js";
 import * as sync from "./sync.js";
@@ -13,6 +14,7 @@ import * as users from "./users.js";
 import * as daily from "./daily_email.js";
 import * as history from "./history.js";
 import * as dataQuality from "./data_quality.js";
+import * as coposLookup from "./copos_lookup.js";
 import * as workflow from "./workflow.js";
 import * as priceBatches from "./price_batches.js";
 import * as categoryChanges from "./category_changes.js";
@@ -23,7 +25,16 @@ async function runScheduledTask(env) {
   // endpoint used by external schedulers when Cloudflare cron is unavailable.
   const lookupDrain = await invprod.drainLookupQueue(env, { limit: 3 });
   const priceAutoApply = await priceBatches.applyDuePriceBatches(env);
-  return { lookupDrain, priceAutoApply };
+  let dailyEmail = null;
+  try {
+    dailyEmail = await daily.runScheduledDailyEmail(env);
+  } catch (err) {
+    dailyEmail = {
+      ok: false, sent: false, error: "daily_email_failed",
+      message: String(err && err.message ? err.message : err),
+    };
+  }
+  return { lookupDrain, priceAutoApply, dailyEmail };
 }
 
 async function handleRunCron(request, env, ctx) {
@@ -229,6 +240,12 @@ async function handleApi(request, env, url, ctx) {
       return forbid("Admin permission is required to send the report email.");
     }
     return daily.handleSendReportEmail(request, env, auth, url);
+  }
+  if (path === "/api/report/mark-sent" && method === "POST") {
+    if (!auth.permissions.canSendReportEmail) {
+      return forbid("Admin permission is required to send the report email.");
+    }
+    return daily.handleMarkReportSent(request, env, auth, url);
   }
 
   // --- inventory -----------------------------------------------------------
