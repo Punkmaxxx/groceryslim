@@ -331,8 +331,10 @@ class TestToolsWiring(WaveCase):
         wr = self.make_window(databases_dir=self.tmp / "dq-ro",
                               workflow_client=FakeWorkflowClient(rita, True))
         wr.clear_log()
-        self.assertIsNone(wr._show_data_quality())
-        self.assertIn("use Data quality tools blocked", wr.log_text())
+        ro_dlg = wr._show_data_quality()
+        self.assertIsNotNone(ro_dlg)  # read-only users can view DQ (Tk parity)
+        self.add_dialog(ro_dlg)
+        ro_dlg.close()
 
     def test_app_category_methods_delegate_and_queue_cloud_agent(self):
         w = self.make_window()
@@ -352,6 +354,7 @@ class TestToolsWiring(WaveCase):
         w.queue_category_delete("Gone")
         self.assertEqual(agent.renames, [("Old", "New")])
         self.assertEqual(agent.deletes, ["Gone"])
+
 
 
 # ── All databases read-only view ──────────────────────────────────────
@@ -385,7 +388,7 @@ class TestAllDatabasesView(WaveCase):
             f"dairy::{UPC_A}", f"dairy::{UPC_C}"})
         self.assertEqual({r["_db_label"] for r in rows}, {"Default", "Dairy"})
         # database column shows label
-        idx = w.model.index(0, 8)
+        idx = w.model.index(0, 9)
         self.assertIn(w.model.data(idx, Qt.ItemDataRole.DisplayRole),
                       {"Default", "Dairy"})
         self.assertEqual(w.stats_label.text(),

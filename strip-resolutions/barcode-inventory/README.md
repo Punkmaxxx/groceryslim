@@ -36,7 +36,7 @@ vendored `suiteqt/` framework with the other desktop apps.
   `--workflow-session`, `--cloud-config`. If PySide6 cannot be imported the
   launcher warns and falls back to Tk.
 - **Layout**: `inventory_qt/` (UI package + `tests/`), `suiteqt/` shared
-  framework (+ `suiteqt/tests/`: framework 18, workflow UI 14, slim integration
+  framework (+ `suiteqt/tests/`: framework 22, workflow UI 14, slim integration
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically).
 - **Compact toolbar**: discontinued flag lives only in the product edit dialog;
@@ -44,6 +44,19 @@ vendored `suiteqt/` framework with the other desktop apps.
   removed. Search, Category selector, Re-lookup and Delete share one row;
   Undo, Data quality, Move to, Add/Manage categories, Price batches and
   Category changes are direct toolbar buttons.
+- **Table UX**: per-cell status pills (`OK` / `LOW` / `OUT`, audit `New` /
+  `Missing`, `Not found`, `Discontinued`), a **Columns ▾** menu (show/hide,
+  drag reorder, reset, persisted with QSettings), sticky UPC column, Ctrl+C +
+  context-menu copy (Copy UPC / row as TSV / selection), non-blocking toasts,
+  FlowLayout toolbar wrapping, uniform Interactive headings (no Stretch /
+  duplicate sort arrows), and non-modal product Details with Enter/Ctrl+Enter
+  save shortcuts.
+- **Parity fixes**: Audit inventory uses the sibling Spoilage Tracker store
+  by default and launches Spoilage check from the deep link; scanner bursts
+  work while the product table is focused; the audit dialog detects scanner
+  bursts in its qty field and Enter confirms; wipe-and-refresh cancels pending
+  lookups; read-only users can view Data quality; switching databases keeps
+  sort order.
 - **System-following typography**: `suiteqt/theme.py` reads the desktop's
   font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
   `gsettings` and derives all QSS/inline sizes from that effective base size,
@@ -52,8 +65,8 @@ vendored `suiteqt/` framework with the other desktop apps.
   `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
   `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  inventory_qt/tests` (**154/154**) and `QT_QPA_PLATFORM=offscreen python3 -m
-  unittest discover -s suiteqt/tests` (**35/35**). Needs PySide6. The existing
+  inventory_qt/tests` (**159/159**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  unittest discover -s suiteqt/tests` (**39/39**). Needs PySide6. The existing
   `test_inventory.py` (**169/169**, `xvfb-run -a python3 -m unittest
   test_inventory -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`
