@@ -39,6 +39,11 @@ vendored `suiteqt/` framework with the other desktop apps.
   framework (+ `suiteqt/tests/`: framework 18, workflow UI 14, slim integration
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically).
+- **Compact toolbar**: discontinued flag lives only in the product edit dialog;
+  main-screen qty `+1/-1` buttons and the redundant Tools dropdown were
+  removed. Search, Category selector, Re-lookup and Delete share one row;
+  Undo, Data quality, Move to, Add/Manage categories, Price batches and
+  Category changes are direct toolbar buttons.
 - **System-following typography**: `suiteqt/theme.py` reads the desktop's
   font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
   `gsettings` and derives all QSS/inline sizes from that effective base size,
