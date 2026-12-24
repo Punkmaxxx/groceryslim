@@ -233,7 +233,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 (cd packaging && QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest tests.test_wizard -q)
 ```
 
-All suites pass in the snapshot after sanitization (data/Tk 169/58, Qt
+All suites pass in the snapshot after sanitization (data/Tk 170/58, Qt
 168/53/52, packaging 13+10, web 93/93 including the shared UI-parity tests;
 web shell `groceryslim-shell-v6`). GUI tests need a display (`xvfb-run -a`
 headless for Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
