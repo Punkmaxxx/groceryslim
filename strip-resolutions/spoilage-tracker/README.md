@@ -90,6 +90,10 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically; demo lot seeding only via that helper —
   normal launches use the real/configured store).
+- **Table UX**: right-click row actions (Details…, Edit entry…, Thrown away…,
+  Delete entry… with clicked row selected); Send email confirmation prompt
+  with recipient list; sticky first-column overlay only after horizontal
+  scrolling (no seam at offset 0).
 - **Table UX**: expiry Status pills (Expired/Today/Tomorrow/In 2 days/other
   levels), **Columns ▾** show/hide + drag reorder + reset (QSettings), sticky
   Status column, Ctrl+C + context menu copy (Copy UPC / row TSV / selection),
@@ -113,7 +117,7 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
   `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  spoilage_qt/tests` (**48/48**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  spoilage_qt/tests` (**49/49**) and `QT_QPA_PLATFORM=offscreen python3 -m
   unittest discover -s suiteqt/tests` (**44/44**). Needs PySide6. The existing
   `test_spoilage.py` (**58/58**, `xvfb-run -a python3 -m unittest
   test_spoilage -q`) keeps guarding the data layer and legacy Tk UI.
