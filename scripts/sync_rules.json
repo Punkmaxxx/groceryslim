@@ -30,7 +30,9 @@
     "copos-sim.db",
     "copos-bridge.db",
     "spoilage.db",
-    "copos_populate_ui.py"
+    "copos_populate_ui.py",
+    "copos_populate_qt.py",
+    "test_copos_populate_port.py"
   ],
   "exclude_suffixes": [
     ".db",
@@ -158,7 +160,14 @@
     "web/wrangler.toml": "templates/wrangler.toml",
     "web/public/index.html": "slim-web/public/index.html",
     "web/public/landing.css": "slim-web/public/landing.css",
-    "web/public/sw.js": "slim-web/public/sw.js"
+    "web/public/sw.js": "slim-web/public/sw.js",
+    "inventory_qt/app.py": "slim-overrides/barcode-inventory/inventory_qt/app.py",
+    "inventory_qt/tests/test_inventory_port.py": "slim-overrides/barcode-inventory/inventory_qt/tests/test_inventory_port.py",
+    "inventory_qt/tests/test_parity_wave.py": "slim-overrides/barcode-inventory/inventory_qt/tests/test_parity_wave.py",
+    "suiteqt/theme.py": "slim-overrides/suiteqt/theme.py",
+    "suiteqt/upstream.py": "slim-overrides/suiteqt/upstream.py",
+    "suiteqt/tests/port_ops.py": "slim-overrides/suiteqt/tests/port_ops.py",
+    "suiteqt/tests/test_integration.py": "slim-overrides/suiteqt/tests/test_integration.py"
   },
   "inject_files": [
     {

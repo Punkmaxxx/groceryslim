@@ -11,9 +11,15 @@ It is licensed under the GNU Affero General Public License v3.0 or later.
 
 | Path | Source repo | What it is |
 |---|---|---|
-| `apps/barcode-inventory/` | `barcode-inventory` | Barcode scanner + inventory app: Tk GUI (`scanner_app.py`), CLI (`barcode_scanner.py`), per-aisle SQLite databases, online product lookup, data-quality tools, optional cloud-sync / workflow modules (disabled unless configured) |
-| `apps/spoilage-tracker/` | `spoilage-tracker` | Expiry-date & incoming-stock tracker: Tk GUI (`spoilage_app.py`), CLI (`spoilage_cli.py`), expiring reports, email, optional cloud backup |
+| `apps/barcode-inventory/` | `barcode-inventory` | Barcode scanner + inventory app: PySide6 (Qt 6) GUI by default (`inventory_qt/`; legacy Tk via `--legacy-tk` / `GROCERY_UI=tk`), CLI (`barcode_scanner.py`), per-aisle SQLite databases, online product lookup, data-quality tools, optional cloud-sync / workflow modules (disabled unless configured) |
+| `apps/spoilage-tracker/` | `spoilage-tracker` | Expiry-date & incoming-stock tracker: PySide6 (Qt 6) GUI by default (`spoilage_qt/`; legacy Tk escape hatch), CLI (`spoilage_cli.py`), expiring reports, email, optional cloud backup |
 | `apps/spoilage-tracker/web/` | `spoilage-tracker` (`web/`) | Cloudflare Worker + D1 + PWA web apps: **Groceryslim** landing page, `/spoilage/`, `/inventory/` — slim-branded pages, no POS area; deploy only if you want the cloud edition |
+
+Both desktop apps ship the vendored shared `suiteqt/` PySide6 framework
+(byte-identical copies; `suiteqt/tests/` has framework 18, workflow UI 14 and
+slim integration 3 = 35 tests). Upstream data/logic modules stay untouched; the
+`*_qt/` packages only replace the Tk UI layer and the legacy Tk UI remains
+available for one release via `--legacy-tk` or `GROCERY_UI=tk`.
 
 The two app directories sit side by side exactly as they did as separate
 checkouts, so `spoilage-tracker` finds `../barcode-inventory/databases`
@@ -26,6 +32,12 @@ web lookup modal) is stripped from the snapshot by the `strip_changes` rules
 in `scripts/sync_rules.json`. The store's own database — built with the scanner
 or imported by the store — is the only data source; nothing here talks to a
 POS.
+
+**Slim overrides:** the sync also replaces a few Qt files with POS-free
+versions kept in `slim-overrides/` (`inventory_qt/app.py`, its Qt test files,
+and the shared `suiteqt/upstream.py`, `suiteqt/theme.py` and
+`suiteqt/tests/` integration/port helper); the desktop CoPOS populate dialog
+and its test are excluded by name, matching the reverse-applied Tk Commit.
 
 **Slim web pages:** the cloud bundle gets its own `slim-web/` overlays — a new
 **Groceryslim** landing page (`public/index.html` — two app cards, AGPL footer,
@@ -86,11 +98,14 @@ as the clean `apps/spoilage-tracker/web/README.md`).
   install never calls anyone's deployment.
 - **Web/POS stripping (Groceryslim-only):** excluded — `web/public/co-pos/**`,
   `web/src/copos_*.js`, `web/tests/copos*.test.mjs`, the synthetic
-  `tests/fixtures/copos-itemdb.xlsx`, `migrations/0010_copos.sql` and
-  `migrations/0012_drop_copos_from_main.sql`; redacted — CoPOS nav links,
+  `tests/fixtures/copos-itemdb.xlsx`, `migrations/0010_copos.sql`,
+  `migrations/0012_drop_copos_from_main.sql`, desktop
+  `copos_populate_qt.py` / `test_copos_populate_port.py`; redacted — CoPOS nav
+  links,
   titles/nav rebranded to Groceryslim, `/api/copos/*` imports/routes in
   `src/index.js`, CoPOS page labels; overridden — `web/public/index.html`,
-  `web/public/landing.css`, `web/public/sw.js` from `slim-web/`;
+  `web/public/landing.css`, `web/public/sw.js` from `slim-web/` plus the
+  POS-free desktop files in `slim-overrides/`;
   `web/wrangler.toml` from `templates/wrangler.toml` (single D1 database,
   `workers_dev = true`, placeholder id). The upstream “Populate from CoPOS…”
   commits are dropped with a reverse 3-way apply (`strip_changes`) so later
@@ -152,15 +167,17 @@ sudo apt install ./dist/groceryslim_0.1.0_all.deb
 
 ## Quick start (local, no cloud)
 
-Requires Python 3.10+ with Tkinter (`python3-tk` on Debian/Ubuntu). No pip
-packages are needed.
+Requires Python 3.10+ and PySide6 6.12 for the desktop GUI (install in a venv:
+`python3 -m venv .venv && .venv/bin/pip install "PySide6==6.12.1"`);
+`python3-tk` is needed only for the one-release legacy Tk UI
+(`--legacy-tk` / `GROCERY_UI=tk`). The CLI needs no extra packages.
 
 ```bash
 cd apps/barcode-inventory
-python3 scanner_app.py            # Tk inventory scanner GUI (or barcode_scanner.py for CLI)
+python3 scanner_app.py            # PySide6 inventory scanner GUI (legacy Tk: --legacy-tk; CLI: barcode_scanner.py)
 
 cd ../spoilage-tracker
-python3 spoilage_app.py           # Tk spoilage tracker GUI (finds ../barcode-inventory/databases)
+python3 spoilage_app.py           # PySide6 spoilage tracker GUI (legacy Tk: --legacy-tk; finds ../barcode-inventory/databases)
 ```
 
 A wireless HID barcode reader acts as a keyboard — no drivers. Databases are
@@ -172,13 +189,21 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 ## Verification of this snapshot
 
 ```bash
-(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 153 tests
-(cd apps/spoilage-tracker   && python3 -m unittest test_spoilage)               # 39 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                   # 66 tests
+# data layer + legacy Tk UI
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 168 tests
+(cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 57 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 86 tests
+
+# PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 154
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/spoilage_qt/tests     # 42
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 35
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 35
 ```
 
-All three suites pass in the snapshot after sanitization. GUI tests need a
-display (`xvfb-run -a` headless).
+All suites pass in the snapshot after sanitization (data/Tk 168/57, Qt
+154/42/35, web 86). GUI tests need a display (`xvfb-run -a` headless for Tk;
+Qt tests use `QT_QPA_PLATFORM=offscreen`).
 
 ## License
 
