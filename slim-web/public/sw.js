@@ -1,8 +1,9 @@
 // Groceryslim service worker — caches the app shell so both apps can open offline.
-const CACHE_NAME = "groceryslim-shell-v5";
+const CACHE_NAME = "groceryslim-shell-v6";
 const SHELL = [
   "/",
   "/landing.css",
+  "/ui.js",
   "/outbox.js",
   "/workflow.js",
   "/workflow.css",

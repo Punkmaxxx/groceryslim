@@ -192,7 +192,9 @@
         "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' web lookup/modal",
         "resolutions": {
           "README.md": "strip-resolutions/spoilage-tracker/README.md",
-          "web/src/index.js": "strip-resolutions/spoilage-tracker/web/src/index.js"
+          "web/src/index.js": "strip-resolutions/spoilage-tracker/web/src/index.js",
+          "web/public/inventory/app.js": "strip-resolutions/spoilage-tracker/web/public/inventory/app.js",
+          "web/public/inventory/index.html": "strip-resolutions/spoilage-tracker/web/public/inventory/index.html"
         }
       }
     ]
