@@ -1,3 +1,16 @@
+groceryslim (0.2.0) unstable; urgency=low
+
+  * Desktop UI is now PySide6 (Qt 6) by default; the Tk UI remains only as a
+    one-release escape hatch (--legacy-tk / GROCERY_UI=tk, Suggests python3-tk).
+  * Read-only app code stays under /opt/groceryslim/apps; writable data moves
+    to a per-user data folder (databases/, data/, config/, backups/, logs/)
+    with automatic backed-up migration of Tk-era data.
+  * groceryslim-setup adds --wizard (PySide6 first-run setup), --diagnostics
+    (redacted support summary) and --non-interactive --answers FILE.
+  * Depends on python3-pyside6.qtwidgets plus Qt xcb/EGL system libraries.
+
+ -- Punkmaxxx <Punkmaxxx@users.noreply.github.com>  Thu, 24 Dec 2026 12:00:00 -0500
+
 groceryslim (0.1.0) unstable; urgency=low
 
   * Initial Debian package for the Groceryslim POS-free inventory and spoilage

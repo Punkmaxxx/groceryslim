@@ -42,7 +42,7 @@ vendored `suiteqt/` framework with the other desktop apps.
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
   inventory_qt/tests` (**154/154**) and `QT_QPA_PLATFORM=offscreen python3 -m
   unittest discover -s suiteqt/tests` (**35/35**). Needs PySide6. The existing
-  `test_inventory.py` (**168/168**, `xvfb-run -a python3 -m unittest
+  `test_inventory.py` (**169/169**, `xvfb-run -a python3 -m unittest
   test_inventory -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`
   packages or vendored `PySide6-Essentials` + xcb/EGL system libraries);

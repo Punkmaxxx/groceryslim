@@ -31,17 +31,23 @@ echo "==> Building $PKG $VERSION ($ARCH)"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/DEBIAN" "$BUILD/opt/$PKG/apps" "$DIST"
 
-# --- /opt/groceryslim -------------------------------------------------------
+# --- /opt/groceryslim (read-only app sources) ------------------------------
 cp -a "$ROOT/apps/barcode-inventory" "$BUILD/opt/$PKG/apps/"
 cp -a "$ROOT/apps/spoilage-tracker"  "$BUILD/opt/$PKG/apps/"
-find "$BUILD/opt" -type d -name '__pycache__' -prune -exec rm -rf {} +
+find "$BUILD/opt" -type d \( -name '__pycache__' -o -name 'node_modules' \
+  -o -name '.wrangler' -o -name '.pytest_cache' -o -name '.venv' \) \
+  -prune -exec rm -rf {} +
 find "$BUILD/opt" -type f -name '*.pyc' -delete
 install -m644 "$ROOT/LICENSE" "$BUILD/opt/$PKG/LICENSE"
 install -m644 "$HERE/README.md" "$BUILD/opt/$PKG/README.md"
 install -m644 "$HERE/VERSION" "$BUILD/opt/$PKG/VERSION"
+install -m644 "$HERE/setup-answers.example.json" \
+  "$BUILD/opt/$PKG/setup-answers.example.json"
 
-# --- launcher + commands ----------------------------------------------------
-install -Dm644 "$HERE/launcher.py" "$BUILD/usr/lib/$PKG/launcher.py"
+# --- launcher, setup model + wizard + commands ------------------------------
+for mod in launcher.py setup_model.py wizard.py; do
+  install -Dm644 "$HERE/$mod" "$BUILD/usr/lib/$PKG/$mod"
+done
 for cmd in "$HERE"/bin/*; do
   install -Dm755 "$cmd" "$BUILD/usr/bin/$(basename "$cmd")"
 done
@@ -76,6 +82,7 @@ DOCDIR="$BUILD/usr/share/doc/$PKG"
 mkdir -p "$DOCDIR/screenshots"
 install -m644 "$ROOT/LICENSE" "$DOCDIR/LICENSE"
 install -m644 "$HERE/README.md" "$DOCDIR/README.md"
+install -m644 "$HERE/setup-answers.example.json" "$DOCDIR/setup-answers.example.json"
 install -m644 "$HERE/deb/copyright" "$DOCDIR/copyright"
 install -m644 "$HERE/screenshots/"*.png "$DOCDIR/screenshots/"
 gzip -9nc "$HERE/deb/changelog" > "$DOCDIR/changelog.gz"

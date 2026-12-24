@@ -14,7 +14,7 @@
       <li>Barcode Inventory: scan UPC/EAN codes with any HID barcode reader into labeled per-aisle databases, look up product details online and export CSV/JSON.</li>
       <li>Spoilage Tracker: log expiration dates and incoming stock against those databases, see what expires today and in the next two days, export reports and optionally email the daily list.</li>
     </ul>
-    <p>Everything runs offline on your own computer. A first-run launcher prepares a personal data folder and keeps your databases and settings safe across upgrades. The source also includes an optional web edition (Cloudflare Worker + D1) for stores that want a shared cloud edition.</p>
+    <p>Everything runs offline on your own computer. The desktop apps use a PySide6 (Qt 6) interface and keep all of your databases, configs, logs and backups in one per-user data folder that survives upgrades. A first-run setup wizard prepares the data folder, optionally seeds or imports databases, and guides optional cloud sync and email reports. The source also includes an optional web edition (Cloudflare Worker + D1) for stores that want a shared cloud edition.</p>
   </description>
   <launchable type="desktop-id">groceryslim-inventory.desktop</launchable>
   <launchable type="desktop-id">groceryslim-spoilage.desktop</launchable>
@@ -53,6 +53,11 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-24">
+      <description>
+        <p>PySide6 (Qt 6) desktop UI by default with a one-release legacy Tk escape hatch; read-only code under /opt with a per-user data folder, backed-up migration from Tk-era installs, a first-run setup wizard, diagnostics and non-interactive setup.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-21">
       <description>
         <p>Initial release: Barcode Inventory and Spoilage Tracker desktop apps with first-run launcher, menu entries, icons and optional web edition source.</p>

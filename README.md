@@ -120,29 +120,56 @@ identifier, data file or secret).
 ## Linux `.deb` package (desktop edition)
 
 `packaging/` builds a self-contained Debian/Ubuntu package for the desktop
-edition — apps, launcher, menu entries and icons:
+edition — read-only app sources, launcher/setup model/PySide6 setup wizard,
+menu entries, icons and docs:
 
 ```bash
-packaging/build_deb.sh                        # -> dist/groceryslim_0.1.0_all.deb
-sudo apt install ./dist/groceryslim_0.1.0_all.deb
+packaging/build_deb.sh                        # -> dist/groceryslim_0.2.0_all.deb
+sudo apt install ./dist/groceryslim_0.2.0_all.deb
 ```
 
 `packaging/build_deb.sh --install` builds and installs in one step (needs
-`dpkg-deb`, from the standard Debian tooling; optional `desktop-file-validate`).
+`dpkg-deb`, from the standard Debian tooling; optional `desktop-file-validate`
+and `appstreamcli`).
 
-- **Depends:** `python3 (>= 3.10)`, `python3-tk`.
-- **Installed:** sources under `/opt/groceryslim/apps/`; launcher and commands
-  under `/usr/lib/groceryslim/` and `/usr/bin/` (`groceryslim-inventory`,
-  `groceryslim-spoilage`, `groceryslim-inventory-cli`,
-  `groceryslim-spoilage-cli`, `groceryslim-setup`); application-menu entries
-  **Barcode Inventory** and **Spoilage Tracker**; icons in
-  `/usr/share/icons/hicolor/` (16–256 px PNG + SVG); docs in
-  `/usr/share/doc/groceryslim/`.
-- **First start:** the launcher copies the app sources into a writable
-  per-user folder (`~/.local/share/groceryslim/apps/...`), creates the aisle
-  databases folder there, and never overwrites your databases, backups or
-  local config files when the package is upgraded. Full guide:
+- **Depends:** `python3 (>= 3.10)`, `python3-pyside6.qtwidgets`, and the Qt
+  X11/Wayland runtime libraries (`libegl1`, `libxkbcommon-x11-0`,
+  `libxkbcommon0`, `libxcb-cursor0`, `libxcb-xinerama0`, `libxcb-icccm4`,
+  `libxcb-image0`, `libxcb-keysyms1`, `libxcb-randr0`,
+  `libxcb-render-util0`, `libxcb-shape0`, `libglib2.0-0t64 | libglib2.0-0`,
+  `libfontconfig1`, `libdbus-1-3`); `python3-tk` is suggested for the legacy
+  Tk escape hatch. The current Ubuntu `python3-pyside6.qtwidgets` is 6.10.2;
+  the apps are tested against PySide6 6.12.1 (verify older distro PySide6 or
+  build a vendor environment if pinning is required).
+- **Installed:** read-only sources under `/opt/groceryslim/apps/`; launcher,
+  `setup_model.py` and PySide6 `wizard.py` under `/usr/lib/groceryslim/`;
+  commands under `/usr/bin/` (`groceryslim-inventory`, `groceryslim-spoilage`,
+  `groceryslim-inventory-cli`, `groceryslim-spoilage-cli`, `groceryslim-setup`);
+  application-menu entries **Barcode Inventory** and **Spoilage Tracker**;
+  icons in `/usr/share/icons/hicolor/` (16–256 px PNG + SVG); docs and
+  `setup-answers.example.json` in `/usr/share/doc/groceryslim/`. Full guide:
   `packaging/README.md`.
+- **Data folder (code read-only, data per-user):** `~/.local/share/groceryslim/`
+  (`$XDG_DATA_HOME/groceryslim`) with `databases/`, `data/spoilage.db`,
+  `config/` (cloud-sync.json, spoilage-mail.json, spoilage-sync.json,
+  workflow-session.json, setup.json), `backups/` and `logs/`. Tk-era data kept
+  under `<data>/apps/<app>/` is snapshotted to `backups/legacy-*` and migrated
+  once; the launcher passes paths to the apps via environment overrides
+  (`BARCODE_DB_DIR`, `BARCODE_SYNC_CONFIG`, `SPOILAGE_STORE`,
+  `SPOILAGE_REFERENCE_DIR`, `SPOILAGE_MAIL_CONFIG`, `SPOILAGE_SYNC_CONFIG`,
+  `SPOILAGE_CLOUD_CONFIG`, `WORKFLOW_SESSION_PATH`).
+- **First-run setup:** `groceryslim-setup --wizard` opens the PySide6 wizard
+  (store profile → data folder/migration → starting catalogue fresh/demo/import
+  with preview + backups → scanner check → optional local user/role → optional
+  cloud sync with health check → optional email/report schedule with SMTP test
+  → finish summary + open apps). All pages beyond the data folder are
+  skippable. Also `groceryslim-setup --diagnostics` (redacted support summary)
+  and `groceryslim-setup --non-interactive --answers FILE` (headless, same
+  validation/backups/safe config merge). With no options `groceryslim-setup`
+  shows paths and prepares/migrates the data folder.
+- **Packaging tests (offline):** `(cd packaging && python3 -m unittest
+  tests.test_launcher -q)` **13/13**; `(cd packaging && QT_QPA_PLATFORM=offscreen
+  <python-with-PySide6> -m unittest tests.test_wizard -q)` **10/10**.
 - **Icons:** generated from `packaging/icons/gen_icons.py` (Pillow) into
   `packaging/icons/png/<size>/` and `packaging/icons/svg/` — blue barcode tile
   for Barcode Inventory, amber clock + fresh-leaf tile for Spoilage Tracker,
@@ -163,7 +190,8 @@ sudo apt install ./dist/groceryslim_0.1.0_all.deb
   Removing that warning or getting a verified store listing needs a signed
   APT repository or a Flatpak/Snap build — see `packaging/README.md`.
 - **Testing overrides:** `GROCERYSLIM_APP_SRC` (install tree),
-  `GROCERYSLIM_DATA` (per-user data dir) and `GROCERYSLIM_LIB` (launcher dir).
+  `GROCERYSLIM_DATA` (per-user data dir), `GROCERYSLIM_LIB` (launcher dir) and
+  `GROCERYSLIM_PYTHON` (interpreter, default `python3`).
 
 ## Quick start (local, no cloud)
 
@@ -190,8 +218,8 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 
 ```bash
 # data layer + legacy Tk UI
-(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 168 tests
-(cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 57 tests
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 169 tests
+(cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 58 tests
 (cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 86 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
@@ -199,11 +227,15 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/spoilage_qt/tests     # 42
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 35
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 35
+
+# packaging (Linux .deb launcher/setup wizard; 13 stdlib + 10 PySide6 tests)
+(cd packaging && python3 -m unittest tests.test_launcher -q)
+(cd packaging && QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest tests.test_wizard -q)
 ```
 
-All suites pass in the snapshot after sanitization (data/Tk 168/57, Qt
-154/42/35, web 86). GUI tests need a display (`xvfb-run -a` headless for Tk;
-Qt tests use `QT_QPA_PLATFORM=offscreen`).
+All suites pass in the snapshot after sanitization (data/Tk 169/58, Qt
+154/42/35, packaging 13+10, web 86). GUI tests need a display (`xvfb-run -a`
+headless for Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
 
 ## License
 

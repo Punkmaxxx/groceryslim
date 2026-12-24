@@ -1,0 +1,35 @@
+{
+  "_comment": "Example answers for headless setup: groceryslim-setup --non-interactive --answers packaging/setup-answers.example.json. All values are synthetic examples; omit optional blocks (cloud/email) to leave existing config files untouched. Never commit a real answers file with real passwords/tokens.",
+  "store_name": "Example Co-op",
+  "location": "Demo location",
+  "catalogue_mode": "fresh",
+  "catalogue_source_dir": "examples/databases",
+  "catalogue_import_mode": "copy",
+  "catalogue_backup": true,
+  "catalogue_overwrite": false,
+  "scanner_test_code": "9990000000017",
+  "local_user": {
+    "username": "example-user",
+    "display_name": "Example User",
+    "role": "admin"
+  },
+  "cloud": {
+    "enabled": false,
+    "url": "https://sync.example.invalid",
+    "token": "replace-with-your-sync-token"
+  },
+  "email": {
+    "enabled": false,
+    "smtp_host": "smtp.example.invalid",
+    "smtp_port": 465,
+    "security": "ssl",
+    "username": "sender@example.invalid",
+    "password": "replace-with-app-password",
+    "from_addr": "sender@example.invalid",
+    "to_addrs": "recipient@example.invalid",
+    "daily_time": "07:00",
+    "frequency": "daily",
+    "daily_auto": true,
+    "subject_prefix": "Spoilage report"
+  }
+}

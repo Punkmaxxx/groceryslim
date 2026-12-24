@@ -3,12 +3,13 @@ Version: __VERSION__
 Architecture: all
 Maintainer: Punkmaxxx <Punkmaxxx@users.noreply.github.com>
 Installed-Size: __INSTALLED_SIZE__
-Depends: python3 (>= 3.10), python3-tk
+Depends: python3 (>= 3.10), python3-pyside6.qtwidgets, libegl1, libxkbcommon-x11-0, libxkbcommon0, libxcb-cursor0, libxcb-xinerama0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-randr0, libxcb-render-util0, libxcb-shape0, libglib2.0-0t64 | libglib2.0-0, libfontconfig1, libdbus-1-3
+Suggests: python3-tk
 Section: misc
 Priority: optional
 Homepage: https://github.com/Punkmaxxx/groceryslim
 Description: POS-free barcode inventory and spoilage tracking for small co-ops
- Groceryslim bundles two local-first Python/Tk desktop apps that share one
+ Groceryslim bundles two local-first Python/PySide6 desktop apps that share one
  store-owned SQLite catalogue:
  .
   * Barcode Inventory - scan UPC/EAN codes with any HID barcode reader into
@@ -16,9 +17,12 @@ Description: POS-free barcode inventory and spoilage tracking for small co-ops
   * Spoilage Tracker - log expiration dates and incoming stock against that
     catalogue, with expiring reports, CSV/JSON export and optional email.
  .
- There is no point-of-sale integration. A small launcher prepares a per-user
- data directory on first start and refreshes application files on upgrades
- while keeping your databases and settings untouched.
+ There is no point-of-sale integration. The desktop apps use a PySide6 (Qt 6)
+ interface and keep all writable data in a per-user folder (databases, config,
+ spoilage log, backups, logs), while the read-only application code stays in
+ /opt/groceryslim. A first-run setup wizard (groceryslim-setup --wizard), or a
+ headless --non-interactive --answers FILE run, prepares the data folder,
+ optionally seeds/imports databases, and keeps your data safe across upgrades.
  .
  The source of the optional web edition (Cloudflare Worker + D1) is included
  under /opt/groceryslim/apps/spoilage-tracker/web for separate deployment.

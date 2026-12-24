@@ -12,7 +12,9 @@ if [ "$1" = "configure" ]; then
 Groceryslim installed.
 
 Launch "Barcode Inventory" or "Spoilage Tracker" from your applications menu,
-or run `groceryslim-setup` in a terminal to prepare your per-user data folder.
+or run `groceryslim-setup --wizard` for the first-run setup wizard
+(`groceryslim-setup --diagnostics` prints a redacted support summary; with no
+options `groceryslim-setup` shows your data folder paths).
 
 Command-line tools: groceryslim-inventory-cli, groceryslim-spoilage-cli
 EOF

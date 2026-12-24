@@ -9,7 +9,8 @@ if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
     gtk-update-icon-cache -q -t /usr/share/icons/hicolor || true
   fi
   if [ "$1" = "purge" ]; then
-    echo "Note: per-user data folders under ~/.local/share/groceryslim were left untouched."
+    echo "Note: per-user data folders (~/.local/share/groceryslim or your custom"
+    echo "      data folder) were left untouched."
   fi
 fi
 
