@@ -91,9 +91,32 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   `data/`; never run automatically; demo lot seeding only via that helper —
   normal launches use the real/configured store).
 - **Table UX**: right-click row actions (Details…, Edit entry…, Thrown away…,
-  Delete entry… with clicked row selected); Send email confirmation prompt
-  with recipient list; sticky first-column overlay only after horizontal
-  scrolling (no seam at offset 0).
+  Delete entry…, Export selected CSV/JSON with clicked row selected;
+  multi-row ExtendedSelection with Ctrl/Shift-click works for Throw away
+  selected / Delete selected / Export selected); Send email confirmation
+  prompt with recipient list; sticky first-column overlay only after
+  horizontal scrolling (no seam at offset 0).
+- **Compact toolbar + bulk actions (#11/#16a)**: toolbar buttons are grouped
+  into **Entries ▾** (Details/Edit entry/Thrown away/Delete/Audit stock/Undo
+  changes), **Email ▾** (Send email/Email recipients), **Data ▾** (Sync now/
+  Reload/Expiring report/Export CSV-JSON/Export selected), plus **Columns ▾**.
+  Multi-select rows support bulk throw-away (marks every remaining unit for
+  each selected entry with one confirmation and stock parity sync), bulk
+  delete, and export selected CSV/JSON.
+- **Expiration dashboard cards (#14)**: painted `SpoilageDashboard` above the
+  table shows the next 7 days as a unit-count bar sparkline (red/orange/yellow/
+  green by expiry level), a red-flag concentration card (3–4-day flagged items
+  + units), and a waste trend card (thrown-away units last 7 days vs prior 7
+  days). Local-only QPainter data; click a day bar to filter the list to that
+  expiration date (click again to clear), click the red-flag card to filter
+  flagged UPCs, or use Clear filters; the active filter is shown next to the
+  chips.
+- **Settings + dark theme (#20)**: Help → Settings… (or `Ctrl+,`) opens the
+  shared `SettingsDialog`: theme light/dark/system, table font size, default
+  aisle/source, auto-refresh interval, confirm-before-delete, auto-sync and
+  scheduled-email toggles. Saved in QSettings `settings/*`; auto-sync and
+  scheduled-email checks short-circuit when toggled off, and the
+  confirm-before-delete pref bypasses delete/throw-away prompts.
 - **Table UX**: expiry Status pills (Expired/Today/Tomorrow/In 2 days/other
   levels), **Columns ▾** show/hide + drag reorder + reset (QSettings), sticky
   Status column, Ctrl+C + context menu copy (Copy UPC / row TSV / selection),
@@ -113,12 +136,13 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
 - **System-following typography**: `suiteqt/theme.py` reads the desktop's
   font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
   `gsettings` and derives all QSS/inline sizes from that effective base size,
-  matching the system UI. Overrides for tests/screenshots:
-  `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
-  `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
+  matching the system UI; light/dark/system palettes share the QSS builder and
+  swap `PAL`, expiry level colors and badge colors in place. Overrides for
+  tests/screenshots: `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`,
+  `SUITEQT_FONT_PT`, `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  spoilage_qt/tests` (**49/49**) and `QT_QPA_PLATFORM=offscreen python3 -m
-  unittest discover -s suiteqt/tests` (**44/44**). Needs PySide6. The existing
+  spoilage_qt/tests` (**52/52**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  unittest discover -s suiteqt/tests` (**50/50**). Needs PySide6. The existing
   `test_spoilage.py` (**58/58**, `xvfb-run -a python3 -m unittest
   test_spoilage -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`
