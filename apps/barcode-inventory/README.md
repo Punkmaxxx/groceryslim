@@ -39,6 +39,13 @@ vendored `suiteqt/` framework with the other desktop apps.
   framework (+ `suiteqt/tests/`: framework 18, workflow UI 14, slim integration
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically).
+- **System-following typography**: `suiteqt/theme.py` reads the desktop's
+  font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
+  `gsettings` and derives all QSS/inline sizes from that effective base size,
+  matching the system UI. The toolbar/status controls use separate rows so
+  button labels are never clipped. Overrides for tests/screenshots:
+  `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
+  `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
   inventory_qt/tests` (**154/154**) and `QT_QPA_PLATFORM=offscreen python3 -m
   unittest discover -s suiteqt/tests` (**35/35**). Needs PySide6. The existing
