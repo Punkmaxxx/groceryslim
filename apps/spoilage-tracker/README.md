@@ -86,7 +86,7 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   `--workflow-session`. If PySide6 cannot be imported the launcher warns and
   falls back to Tk.
 - **Layout**: `spoilage_qt/` (UI package + `tests/`), `suiteqt/` shared
-  framework (+ `suiteqt/tests/`: framework 22, workflow UI 14, slim integration
+  framework (+ `suiteqt/tests/`: framework 27, workflow UI 14, slim integration
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically; demo lot seeding only via that helper —
   normal launches use the real/configured store).
@@ -100,6 +100,12 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   before opening a save dialog; Audit stock spin boxes accept the full range;
   report recipients copy names the cloud Worker schedule; conflict(s)
   summary wording; removed stale prototype title/stub.
+- **Workflow polish (Qt-native)**: window geometry/state, last search/source/
+  sort and quick filters persist via QSettings; quick-filter chips (`Expiring
+  ≤3d`, `Expired`, `Backstock only`, `Shelf only`) + visible match counts;
+  keyboard shortcuts (`Ctrl+F`, `Esc`, `F5`, `F2`, `Delete`, `Ctrl+Z`,
+  `Ctrl+E`) with Help→Keyboard shortcuts; unsaved-change guards on expiry/
+  audit/throw-away dialogs; Help→Health & diagnostics local report.
 - **System-following typography**: `suiteqt/theme.py` reads the desktop's
   font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
   `gsettings` and derives all QSS/inline sizes from that effective base size,
@@ -107,8 +113,8 @@ unchanged; `spoilage_qt/` only replaces the UI layer and shares the vendored
   `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
   `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  spoilage_qt/tests` (**45/45**) and `QT_QPA_PLATFORM=offscreen python3 -m
-  unittest discover -s suiteqt/tests` (**39/39**). Needs PySide6. The existing
+  spoilage_qt/tests` (**48/48**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  unittest discover -s suiteqt/tests` (**44/44**). Needs PySide6. The existing
   `test_spoilage.py` (**58/58**, `xvfb-run -a python3 -m unittest
   test_spoilage -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`

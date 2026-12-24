@@ -36,7 +36,7 @@ vendored `suiteqt/` framework with the other desktop apps.
   `--workflow-session`, `--cloud-config`. If PySide6 cannot be imported the
   launcher warns and falls back to Tk.
 - **Layout**: `inventory_qt/` (UI package + `tests/`), `suiteqt/` shared
-  framework (+ `suiteqt/tests/`: framework 22, workflow UI 14, slim integration
+  framework (+ `suiteqt/tests/`: framework 27, workflow UI 14, slim integration
   3), `prepare_demo.py` (optional SQLite-backup demo copies into git-ignored
   `data/`; never run automatically).
 - **Compact toolbar**: discontinued flag lives only in the product edit dialog;
@@ -57,6 +57,13 @@ vendored `suiteqt/` framework with the other desktop apps.
   bursts in its qty field and Enter confirms; wipe-and-refresh cancels pending
   lookups; read-only users can view Data quality; switching databases keeps
   sort order.
+- **Workflow polish (Qt-native)**: window geometry/state, last search, sort
+  column/order, quick-filter chips and recent databases persist per user via
+  QSettings; quick filter chips (`Missing info`, `Low stock`, `Discontinued`)
+  + visible search match counts; keyboard shortcuts (`Ctrl+F`, `Esc`, `F5`,
+  `F2`, `Delete`, `Ctrl+Z`, `Ctrl+E`) with Help→Keyboard shortcuts; unsaved
+  changes guard on product Details; Help→Health & diagnostics local report;
+  File→Recent databases.
 - **System-following typography**: `suiteqt/theme.py` reads the desktop's
   font family, point size and GNOME `text-scaling-factor` (e.g. 85%) from
   `gsettings` and derives all QSS/inline sizes from that effective base size,
@@ -65,8 +72,8 @@ vendored `suiteqt/` framework with the other desktop apps.
   `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
   `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  inventory_qt/tests` (**159/159**) and `QT_QPA_PLATFORM=offscreen python3 -m
-  unittest discover -s suiteqt/tests` (**39/39**). Needs PySide6. The existing
+  inventory_qt/tests` (**163/163**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  unittest discover -s suiteqt/tests` (**44/44**). Needs PySide6. The existing
   `test_inventory.py` (**169/169**, `xvfb-run -a python3 -m unittest
   test_inventory -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`
