@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-25T03:26:43+00:00",
+  "generated_at": "2026-12-25T14:51:22+00:00",
   "generated_by": "scripts/sync_from_upstream.py",
   "note": "Commit/dirty state of each upstream repo when the snapshots in apps/ were produced.",
   "snapshot_source": "head",
   "upstreams": {
     "barcode-inventory": {
-      "commit": "f8c5b84dc9b9c4fcdc876fb06fe962983c77ed20",
+      "commit": "a9b5e17fadbc2cfab36deb92559842a8091bec9a",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
@@ -45,13 +45,13 @@
       "dest": "apps/barcode-inventory"
     },
     "spoilage-tracker": {
-      "commit": "ccdab5c9ed70370c81bd1e64a0d6f25261a48ef1",
+      "commit": "bfe88cf603de020ecbef1ba376c32bbf1c4804e6",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
       "tracked_files": 159,
       "synced_files": 129,
-      "excluded_files": 28,
+      "excluded_files": 30,
       "snapshot_source": "head",
       "stripped_changes": [
         {
@@ -66,10 +66,7 @@
             "web/src/index.js",
             "workflow_client.py"
           ],
-          "paths_dropped": [
-            "web/public/inventory/copos-populate.css",
-            "web/public/inventory/copos-populate.js"
-          ]
+          "paths_dropped": []
         }
       ],
       "redactions": {

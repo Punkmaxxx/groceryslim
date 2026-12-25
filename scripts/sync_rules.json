@@ -278,6 +278,8 @@
   },
   "exclude_globs": [
     "web/public/co-pos/*",
+    "web/public/inventory/copos-populate.js",
+    "web/public/inventory/copos-populate.css",
     "web/src/copos_*.js",
     "web/tests/copos*.test.mjs",
     "web/migrations/0010_copos.sql",
