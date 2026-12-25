@@ -223,10 +223,10 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 # data layer + legacy Tk UI
 (cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 173 tests
 (cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 58 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 93 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 94 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 170
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 171
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/spoilage_qt/tests     # 53
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 53
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 53
@@ -237,12 +237,14 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 ```
 
 All suites pass in the snapshot after sanitization (data/Tk 173/58, Qt
-170/53/53, packaging 13+10, web 93/93 including the shared UI-parity tests;
-web shell `groceryslim-shell-v6`). Inventory Tk 173 / Qt 170 exclude the
+171/53/53, packaging 13+10, web 94/94 including the shared UI-parity tests;
+web shell `groceryslim-shell-v7`). Inventory Tk 173 / Qt 171 exclude the
 CoPOS-only tests and include the shared scanner burst-queue + right-click
 manually-populated bulk actions, the hidden/view **Not found (N)** quick chip
 (+ Product ▾ toggle in the Qt app) with unknown-last sorting, and the same web
-`/inventory/` toggle/sorting; all Qt dropdowns (database/category combos and
+`/inventory/` toggle/sorting; manually populated rows count as identified in
+desktop header/all-database stats + Missing info and web header/server/Sync
+stats; all Qt dropdowns (database/category combos and
 menu buttons) share one congruent bundled triangular arrow image (`suiteqt/assets/arrow-down-{light,dark}.png`; native
 indicator hidden; literal `▾` stripped); see `slim-overrides/` and
 `strip-resolutions/` for the POS-free files. GUI tests need a display
