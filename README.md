@@ -16,8 +16,8 @@ It is licensed under the GNU Affero General Public License v3.0 or later.
 | `apps/spoilage-tracker/web/` | `spoilage-tracker` (`web/`) | Cloudflare Worker + D1 + PWA web apps: **Groceryslim** landing page, `/spoilage/`, `/inventory/` — slim-branded pages, no POS area; deploy only if you want the cloud edition |
 
 Both desktop apps ship the vendored shared `suiteqt/` PySide6 framework
-(byte-identical copies; `suiteqt/tests/` has framework 35, workflow UI 14 and
-slim integration 3 = 52 tests). Upstream data/logic modules stay untouched; the
+(byte-identical copies; `suiteqt/tests/` has framework 36, workflow UI 14 and
+slim integration 3 = 53 tests). Upstream data/logic modules stay untouched; the
 `*_qt/` packages only replace the Tk UI layer and the legacy Tk UI remains
 available for one release via `--legacy-tk` or `GROCERY_UI=tk`.
 
@@ -218,25 +218,28 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 
 ```bash
 # data layer + legacy Tk UI
-(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 169 tests
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 173 tests
 (cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 58 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 86 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 93 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 168
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 169
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/spoilage_qt/tests     # 53
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 52
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 52
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 53
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 53
 
 # packaging (Linux .deb launcher/setup wizard; 13 stdlib + 10 PySide6 tests)
 (cd packaging && python3 -m unittest tests.test_launcher -q)
 (cd packaging && QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest tests.test_wizard -q)
 ```
 
-All suites pass in the snapshot after sanitization (data/Tk 170/58, Qt
-168/53/52, packaging 13+10, web 93/93 including the shared UI-parity tests;
-web shell `groceryslim-shell-v6`). GUI tests need a display (`xvfb-run -a`
-headless for Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
+All suites pass in the snapshot after sanitization (data/Tk 173/58, Qt
+169/53/53, packaging 13+10, web 93/93 including the shared UI-parity tests;
+web shell `groceryslim-shell-v6`). Inventory Tk 173 / Qt 169 exclude the
+CoPOS-only tests and include the shared scanner burst-queue + right-click
+manually-populated bulk actions; see `slim-overrides/` and
+`strip-resolutions/` for the POS-free files. GUI tests need a display
+(`xvfb-run -a` headless for Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
 
 ## License
 
