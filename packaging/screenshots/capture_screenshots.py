@@ -5,11 +5,14 @@ Runs the actual Barcode Inventory and Spoilage Tracker GUIs from a temporary
 copy of apps/ (with synthetic demo products and expirations — no store data),
 grabs each window under Xvfb, and frames it as a 1280x800 store screenshot.
 
-Usage (needs xvfb-run, or any X display):
-  xvfb-run -a -s "-screen 0 1600x1000x24" python3 packaging/screenshots/capture_screenshots.py
+Usage (needs xvfb-run, or any X display, plus a Python with PySide6 for the
+Qt app windows — set GROCERYSLIM_QT_PYTHON if that is not the current one):
+  GROCERYSLIM_QT_PYTHON=/path/to/pyside6-python \
+    xvfb-run -a -s "-screen 0 1600x1000x24" \
+    python3 packaging/screenshots/capture_screenshots.py
 
 Outputs packaging/screenshots/inventory.png and spoilage.png.
-Requires Pillow + DejaVu Sans fonts.
+Requires Pillow + DejaVu Sans fonts; captures the default PySide6/Qt UI.
 """
 from __future__ import annotations
 
@@ -156,7 +159,7 @@ def wait_and_grab(proc: subprocess.Popen, min_w: int, min_h: int, timeout: float
         if w < min_w or h < min_h:
             continue
         if bbox == prev_bbox:
-            # Give Tk one more beat to finish drawing, then grab.
+            # Give Qt one more beat to finish drawing, then grab.
             time.sleep(0.5)
             shot = ImageGrab.grab().convert("RGB")
             return shot.crop(bbox)
@@ -165,41 +168,84 @@ def wait_and_grab(proc: subprocess.Popen, min_w: int, min_h: int, timeout: float
 
 
 def write_runner(tmp: Path, app: str, base_dir: Path, store_path: Path) -> Path:
-    """Small launcher that opens the real app window a little wider than its
-    default geometry so every toolbar button/table column fits in the shot
-    (and clears the spoilage Activity Log of the temporary demo path)."""
+    """Small PySide6 launcher that opens the real Qt window a little wider than
+    its default geometry so every toolbar button/table column fits in the shot
+    and clears the Activity Log of temporary demo paths."""
     runner = tmp / f"run_{app}.py"
     if app == "inventory":
         app_dir = tmp / "apps" / "barcode-inventory"
         code = f'''
-import sys, tkinter as tk
-from tkinter import ttk
+import sys
 sys.path.insert(0, {str(app_dir)!r})
-import scanner_app
-root = tk.Tk()
-scanner_app.setup_mac_style(ttk.Style())
-app = scanner_app.ScannerApp(root, label="default")
-app._clear_log()
-root.title("Barcode Inventory — " + app.label)
-root.geometry("1260x880")
-root.mainloop()
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+import inventory_qt.app as ia
+app = QApplication(sys.argv)
+w = ia.InventoryMainWindow(
+    databases_dir={str(base_dir)!r}, label="default", offline=True,
+    spoilage_db_path={str(store_path)!r},
+    spoilage_base_url="http://127.0.0.1:9",
+    workflow_state_path={str(tmp / "no-workflow.json")!r},
+    cloud_config_path={str(tmp / "no-cloud-sync.json")!r})
+w.resize(1260, 880)
+w.show()
+def _tidy():
+    w.clear_log()
+QTimer.singleShot(300, _tidy)
+QTimer.singleShot(900, _tidy)
+sys.exit(app.exec())
 '''
     else:
         app_dir = tmp / "apps" / "spoilage-tracker"
         code = f'''
-import sys, tkinter as tk
-from tkinter import ttk
+import sys
 sys.path.insert(0, {str(app_dir)!r})
-import spoilage_app
-root = tk.Tk()
-spoilage_app.setup_mac_style(ttk.Style())
-app = spoilage_app.SpoilageApp(root, store_path={str(store_path)!r}, reference_dir={str(base_dir)!r})
-app._clear_log()
-root.geometry("1280x920")
-root.mainloop()
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+import spoilage_qt.app as sa
+app = QApplication(sys.argv)
+w = sa.SpoilageMainWindow(
+    store_path={str(store_path)!r}, reference_dir={str(base_dir)!r},
+    parity=False,
+    mail_config_path={str(tmp / "no-spoilage-mail.json")!r},
+    sync_config_path={str(tmp / "no-spoilage-sync.json")!r},
+    workflow_session_path={str(tmp / "no-workflow.json")!r},
+    auto_timer=False)
+w.resize(1280, 920)
+w.show()
+def _tidy():
+    w._clear_log()
+QTimer.singleShot(300, _tidy)
+QTimer.singleShot(900, _tidy)
+sys.exit(app.exec())
 '''
     runner.write_text(code, encoding="utf-8")
     return runner
+
+
+def _has_pyside(python: str) -> bool:
+    if not python:
+        return False
+    try:
+        return subprocess.run([python, "-c", "import PySide6"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              timeout=10).returncode == 0
+    except Exception:
+        return False
+
+
+def qt_python() -> str:
+    """Interpreter used to launch the Qt app windows (needs PySide6)."""
+    wanted = (os.environ.get("GROCERYSLIM_QT_PYTHON")
+              or os.environ.get("QT_PYTHON") or sys.executable)
+    if _has_pyside(wanted):
+        return wanted
+    if wanted != sys.executable and _has_pyside(sys.executable):
+        return sys.executable
+    raise RuntimeError(
+        "PySide6 not found in the screenshot launcher Python; set "
+        "GROCERYSLIM_QT_PYTHON to a Python with PySide6 (the Qt apps are "
+        "PySide6 by default).")
 
 
 def capture_app(app: str, tmp: Path, base_dir: Path, store_path: Path) -> Image.Image:
@@ -209,9 +255,19 @@ def capture_app(app: str, tmp: Path, base_dir: Path, store_path: Path) -> Image.
         "LOGNAME": "demo",
         "PYTHONDONTWRITEBYTECODE": "1",
         "HOME": str(tmp / "home"),
+        "XDG_CONFIG_HOME": str(tmp / "cfg"),
+        "XDG_DATA_HOME": str(tmp / "share"),
+        "QT_QPA_PLATFORM": "xcb",
+        "BARCODE_DB_DIR": str(base_dir),
+        "BARCODE_SYNC_CONFIG": str(tmp / "no-cloud-sync.json"),
+        "WORKFLOW_SESSION_PATH": str(tmp / "no-workflow.json"),
+        "SPOILAGE_SYNC_CONFIG": str(tmp / "no-spoilage-sync.json"),
+        "SPOILAGE_MAIL_CONFIG": str(tmp / "no-spoilage-mail.json"),
+        "SPOILAGE_CLOUD_CONFIG": str(tmp / "no-spoilage-sync.json"),
     })
-    env.pop("GROCERYSLIM_DATA", None)
-    env.pop("GROCERYSLIM_APP_SRC", None)
+    for key in ("GROCERYSLIM_DATA", "GROCERYSLIM_APP_SRC", "WAYLAND_DISPLAY",
+                "SESSION_MANAGER"):
+        env.pop(key, None)
     runner = write_runner(tmp, app, base_dir, store_path)
     if app == "inventory":
         app_dir = tmp / "apps" / "barcode-inventory"
@@ -219,7 +275,7 @@ def capture_app(app: str, tmp: Path, base_dir: Path, store_path: Path) -> Image.
     else:
         app_dir = tmp / "apps" / "spoilage-tracker"
         min_w, min_h = 1150, 850
-    proc = subprocess.Popen([sys.executable, str(runner)], cwd=str(app_dir), env=env,
+    proc = subprocess.Popen([qt_python(), str(runner)], cwd=str(app_dir), env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         return wait_and_grab(proc, min_w, min_h)
@@ -288,7 +344,8 @@ def main() -> None:
     here = HERE
     here.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="groceryslim-shots-", dir="/tmp"))
-    (tmp / "home").mkdir()
+    for sub in ("home", "cfg", "share"):
+        (tmp / sub).mkdir(parents=True, exist_ok=True)
     try:
         copy_apps(tmp)
         base_dir, store_path = seed_data(tmp)

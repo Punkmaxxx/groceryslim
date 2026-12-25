@@ -124,8 +124,8 @@ edition — read-only app sources, launcher/setup model/PySide6 setup wizard,
 menu entries, icons and docs:
 
 ```bash
-packaging/build_deb.sh                        # -> dist/groceryslim_0.2.0_all.deb
-sudo apt install ./dist/groceryslim_0.2.0_all.deb
+packaging/build_deb.sh                        # -> dist/groceryslim_0.2.1_all.deb
+sudo apt install ./dist/groceryslim_0.2.1_all.deb
 ```
 
 `packaging/build_deb.sh --install` builds and installs in one step (needs

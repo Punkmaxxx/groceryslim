@@ -1,3 +1,17 @@
+groceryslim (0.2.1) unstable; urgency=low
+
+  * Fix doubled barcode digits in the PySide6 scanner burst filter (real Qt
+    key events are delivered once to the QWindow and once to the QWidget,
+    which stored 24-digit "Not found" codes); skip editable targets and
+    collapse doubled-key scans defensively.
+  * Add repair_doubled_scans.py (dry-run/apply with backup) for already stored
+    24-digit doubled UPCs; merges quantities into existing target products.
+  * Spoilage dashboard waste trend now compares UTC timestamps against the
+    local calendar day (evening throw-aways count as today).
+  * Refresh AppStream screenshots from the PySide6/Qt apps.
+
+ -- Punkmaxxx <Punkmaxxx@users.noreply.github.com>  Thu, 24 Dec 2026 20:40:00 -0500
+
 groceryslim (0.2.0) unstable; urgency=low
 
   * Desktop UI is now PySide6 (Qt 6) by default; the Tk UI remains only as a

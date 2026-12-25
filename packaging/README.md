@@ -147,7 +147,7 @@ App Center, KDE Discover, Bazaar, …) show a proper listing:
 - suite icon `groceryslim` in `/usr/share/icons/hicolor/` (16–256 px PNG + SVG)
   in addition to the two per-app icons
 - license **AGPL-3.0-or-later**, developer *Groceryslim contributors*, category
-  *Office*, keywords, homepage/bugtracker URLs, release 0.2.0 and two
+  *Office*, keywords, homepage/bugtracker URLs, release 0.2.1 and two
   screenshots (stored in the repo under `packaging/screenshots/` and referenced
   by URL; captured from the real apps with synthetic demo data).
 
@@ -166,13 +166,14 @@ package.
 Validate/build helpers:
 
 ```bash
-packaging/build_deb.sh                          # -> dist/groceryslim_0.2.0_all.deb
-sudo apt install ./dist/groceryslim_0.2.0_all.deb
+packaging/build_deb.sh                          # -> dist/groceryslim_0.2.1_all.deb
+sudo apt install ./dist/groceryslim_0.2.1_all.deb
 appstreamcli validate --no-net packaging/metainfo/io.github.punkmaxxx.groceryslim.metainfo.xml
 desktop-file-validate packaging/desktop/*.desktop
 python3 packaging/icons/gen_icons.py             # regenerate icons (+ suite icon)
 # screenshots (needs Xvfb, Pillow, DejaVu fonts and PySide6 in the venv):
-#   xvfb-run -a -s "-screen 0 1600x1000x24" python3 packaging/screenshots/capture_screenshots.py
+#   GROCERYSLIM_QT_PYTHON=/path/to/pyside6-python \
+  xvfb-run -a -s "-screen 0 1600x1000x24" python3 packaging/screenshots/capture_screenshots.py
 ```
 
 ## Tests (packaging, offline)
