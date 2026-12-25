@@ -48,7 +48,11 @@
     "web/README.md"
   ],
   "allow_binary_exact": [
-    "web/public/vendor/zxing_reader.wasm"
+    "web/public/vendor/zxing_reader.wasm",
+    "barcode-inventory/suiteqt/assets/arrow-down-light.png",
+    "barcode-inventory/suiteqt/assets/arrow-down-dark.png",
+    "spoilage-tracker/suiteqt/assets/arrow-down-light.png",
+    "spoilage-tracker/suiteqt/assets/arrow-down-dark.png"
   ],
   "redactions": [
     [
