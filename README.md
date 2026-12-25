@@ -242,9 +242,11 @@ web shell `groceryslim-shell-v6`). Inventory Tk 173 / Qt 170 exclude the
 CoPOS-only tests and include the shared scanner burst-queue + right-click
 manually-populated bulk actions, the hidden/view **Not found (N)** quick chip
 (+ Product ▾ toggle in the Qt app) with unknown-last sorting, and the same web
-`/inventory/` toggle/sorting; see `slim-overrides/` and `strip-resolutions/`
-for the POS-free files. GUI tests need a display (`xvfb-run -a` headless for
-Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
+`/inventory/` toggle/sorting; all Qt dropdowns (database/category combos and
+menu buttons) share one congruent theme-colored QSS arrow (native menu
+indicator hidden; literal `▾` stripped); see `slim-overrides/` and
+`strip-resolutions/` for the POS-free files. GUI tests need a display
+(`xvfb-run -a` headless for Tk; Qt tests use `QT_QPA_PLATFORM=offscreen`).
 
 ## License
 
