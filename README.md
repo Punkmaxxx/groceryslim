@@ -19,7 +19,10 @@ Both desktop apps ship the vendored shared `suiteqt/` PySide6 framework
 (byte-identical copies; `suiteqt/tests/` has framework 36, workflow UI 14 and
 slim integration 3 = 53 tests). Upstream data/logic modules stay untouched; the
 `*_qt/` packages only replace the Tk UI layer and the legacy Tk UI remains
-available for one release via `--legacy-tk` or `GROCERY_UI=tk`.
+available for one release via `--legacy-tk` or `GROCERY_UI=tk`. The shared
+`suiteqt` theme is a modern-minimal Graphite + Teal system (light / dark /
+system, compact regular-weight controls, flat cards, wrapping dialog action
+rows); legacy Tk shares the light palette.
 
 The two app directories sit side by side exactly as they did as separate
 checkouts, so `spoilage-tracker` finds `../barcode-inventory/databases`
