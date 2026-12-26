@@ -223,7 +223,7 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 # data layer + legacy Tk UI
 (cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 173 tests
 (cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 58 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 94 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 95 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 172
@@ -237,15 +237,17 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 ```
 
 All suites pass in the snapshot after sanitization (data/Tk 173/58, Qt
-172/53/53, packaging 13+10, web 94/94 including the shared UI-parity tests;
-web shell `groceryslim-shell-v8`). Inventory Tk 173 / Qt 172 exclude the
+172/53/53, packaging 13+10, web 95/95 including the shared UI-parity tests;
+web shell `groceryslim-shell-v10`). Inventory Tk 173 / Qt 172 exclude the
 CoPOS-only tests and include the shared scanner burst-queue + right-click
 manually-populated bulk actions, the hidden/view **Not found (N)** quick chip
 (+ Product ▾ toggle in the Qt app) with unknown-last sorting, **Product ▾ →
 Edit quantity in bulk…** (QSpinBox up/down counter + extra confirmation dialog;
 matching web number-field modal + confirm), and the same web `/inventory/`
 toggle/sorting; manually populated rows count as identified in desktop
-header/all-database stats + Missing info and web header/server/Sync stats; all Qt dropdowns (database/category combos and
+header/all-database stats + Missing info and web header/server/Sync stats;
+mobile web cards force `max-width:100%` containment + ellipsis so long titles
+cannot widen the page or desktop-size dialogs; all Qt dropdowns (database/category combos and
 menu buttons) share one congruent bundled triangular arrow image (`suiteqt/assets/arrow-down-{light,dark}.png`; native
 indicator hidden; literal `▾` stripped), and QSpinBox/QDoubleSpinBox counters
 use bundled `arrow-up-{light,dark}.png` + `arrow-down-{light,dark}.png`; see `slim-overrides/` and
