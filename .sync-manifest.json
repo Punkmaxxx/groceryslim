@@ -178,6 +178,7 @@
     "web/tests/fields.test.mjs",
     "web/tests/history.test.mjs",
     "web/tests/inventory-all.test.mjs",
+    "web/tests/inventory-bulk-qty.test.mjs",
     "web/tests/inventory-columns.test.mjs",
     "web/tests/lookup.test.mjs",
     "web/tests/manual-populated.test.mjs",

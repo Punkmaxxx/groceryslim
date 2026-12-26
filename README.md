@@ -221,9 +221,9 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 
 ```bash
 # data layer + legacy Tk UI
-(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 173 tests
+(cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 176 tests
 (cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 58 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 95 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 97 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 172
@@ -236,9 +236,9 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 (cd packaging && QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest tests.test_wizard -q)
 ```
 
-All suites pass in the snapshot after sanitization (data/Tk 173/58, Qt
-172/53/53, packaging 13+10, web 95/95 including the shared UI-parity tests;
-web shell `groceryslim-shell-v10`). Inventory Tk 173 / Qt 172 exclude the
+All suites pass in the snapshot after sanitization (data/Tk 176/58, Qt
+172/53/53, packaging 13+10, web 97/97 including the shared UI-parity tests;
+web shell `groceryslim-shell-v10`). Inventory Tk 176 / Qt 172 exclude the
 CoPOS-only tests and include the shared scanner burst-queue + right-click
 manually-populated bulk actions, the hidden/view **Not found (N)** quick chip
 (+ Product ▾ toggle in the Qt app) with unknown-last sorting, **Product ▾ →
