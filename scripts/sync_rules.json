@@ -190,7 +190,8 @@
         "reason": "Groceryslim is POS-free: skip the 'Populate from CoPOS' desktop dialog",
         "resolutions": {
           "README.md": "strip-resolutions/barcode-inventory/README.md",
-          "test_inventory.py": "strip-resolutions/barcode-inventory/test_inventory.py"
+          "test_inventory.py": "strip-resolutions/barcode-inventory/test_inventory.py",
+          "scanner_app.py": "strip-resolutions/barcode-inventory/scanner_app.py"
         }
       }
     ],

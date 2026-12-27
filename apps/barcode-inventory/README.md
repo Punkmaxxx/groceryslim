@@ -20,8 +20,8 @@ vendored `suiteqt/` framework with the other desktop apps.
 - **Full desktop parity**: labeled registry + Edit databases, All databases
   read-only view, scan flow + background persisted per-DB FIFO lookup queue
   (resume, retries, status, cancel/rename), product details with GS1/image
-  actions + optional thumbnail, audit catalog + 3-stage Audit inventory
-  override (spoilage dated stock + deep link), **Move to:** bulk move to another
+  actions + optional thumbnail, Audit lost tags + Audit product catalog modes +
+  3-stage Audit inventory override (spoilage dated stock + deep link), **Move to:** bulk move to another
   aisle database (dialog, Live Mode request, cloud move enqueue), **inline
   Category cell editor** (single/double click dropdown, Escape cancels) and
   multi-select quick category combo, undo history, price batches, category
@@ -44,8 +44,8 @@ vendored `suiteqt/` framework with the other desktop apps.
   now grouped dropdown sets (**Databases ▾** new/edit/Move to, **Sync ▾** Sync
   Data/Live Mode, **Product ▾** Details/Add/Export CSV-JSON/Export selected/
   Mark-Clear discontinued, **Tools ▾** Data quality/Price batches/Category
-  changes/Undo changes, **Categories ▾** Add/Manage, **Audit ▾** Audit catalog/
-  Audit inventory/Anomalies/Reset, **Columns ▾**) plus **Bulk ▾** on the search
+  changes/Undo changes, **Categories ▾** Add/Manage, **Audit ▾** Audit lost tags/
+  Audit product catalog/Audit inventory/Anomalies/Reset, **Columns ▾**) plus **Bulk ▾** on the search
   row (Set category submenu, discontinued, Export selected, Move to). Search,
   Category selector, Re-lookup, Delete and Bulk share one row.
 - **Bulk actions + inline editing (#11/#16)**: the table keeps
@@ -99,9 +99,9 @@ vendored `suiteqt/` framework with the other desktop apps.
   `SUITEQT_UI_FONT`, `SUITEQT_MONO_FONT`, `SUITEQT_FONT_PT`,
   `SUITEQT_FONT_SCALE` (and `SUITEQT_DISABLE_SYSTEM_FONT=1`).
 - **Tests**: `QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s
-  inventory_qt/tests` (**168/168**) and `QT_QPA_PLATFORM=offscreen python3 -m
+  inventory_qt/tests` (**173/173**) and `QT_QPA_PLATFORM=offscreen python3 -m
   unittest discover -s suiteqt/tests` (**53/53**). Needs PySide6. The existing
-  `test_inventory.py` (**172/172**, `xvfb-run -a python3 -m unittest
+  `test_inventory.py` (**176/176**, `xvfb-run -a python3 -m unittest
   test_inventory -q`) keeps guarding the data layer and legacy Tk UI.
 - **Packaging**: Linux `.deb` adds the PySide6 runtime (`python3-pyside6.*`
   packages or vendored `PySide6-Essentials` + xcb/EGL system libraries);
@@ -146,7 +146,7 @@ vendored `suiteqt/` framework with the other desktop apps.
   copies. Live Mode reports that undo is local-mode only (use the web app's
   Undo changes… there).
 - **Stock recount warning** whenever shelf stock + back stock does not equal quantity on hand.
-- **Audit catalog** with green new-item and amber missed-item highlights, plus an **Anomalies** popup showing only those items; **Audit inventory** for units-on-hand counts.
+- **Audit lost tags** (known catalog items marked seen; amber missing-tag highlights) and **Audit product catalog** (existing UPCs ignored; new UPCs added with green highlights), plus an **Anomalies** popup split into **Missing tags** and **New items** sections; **Audit inventory** for units-on-hand counts.
 - **Multi-select, bulk re-lookup, bulk +1/−1 quantity, bulk move to another aisle database, category rename/delete, quick category curation, CSV/JSON export, All databases view** and search.
 - **Audit-hardened I/O** — quantity bounds (max 100,000,000), http(s)-only product image links, formula-neutralized CSV exports, and shelf/back stock kept in sync when setting quantities.
 - **Undo changes…** — a per-user query window lists the last 10 edits in the current aisle database (scans, quantity/field edits, deletes, database moves) and supports selecting several entries to undo newest-first; newer edits to the same field block stale undos with a clear conflict message, and undoing a delete queues an explicit cloud restore so restored products come back on other devices too.
@@ -202,18 +202,20 @@ vendored `suiteqt/` framework with the other desktop apps.
   the category dropdown for the selected row(s) or **Manage categories…** to
   rename the category itself across all local databases; use **Move to:** to
   move selected products to another aisle database.
-- **Audit catalog mode (toolbar toggle)** — curate a database against the
-  physical aisle: scanning a UPC already present in the current database is
-  ignored completely (no quantity change, no lookup); an unseen UPC is added
-  once as an unknown placeholder (qty 1) and queued for lookup like a normal
-  scan. The mode stays ON across database switches/new databases, and the
-  button (`Audit catalog: ON`) plus window title show the active state.
-  During Audit catalog, **newly added items are highlighted green** and
-  **catalog items not yet scanned are highlighted amber** (scanned existing
-  items keep the normal row color); highlights only appear in Audit catalog
-  and disappear in the default and Audit inventory modes. The **Anomalies**
-  button opens a popup listing just the new and unscanned items (with a
-  reset-marks action for the current database).
+- **Audit lost tags and Audit product catalog modes (toolbar toggles)** — the
+  former audit mode is split into two mutually exclusive modes (both also
+  mutually exclusive with Audit inventory). **Audit lost tags** marks known
+  catalog items seen (no quantity change), skips unknown UPCs, and highlights
+  unscanned catalog items amber as missing tags applied against the physical
+  aisle. **Audit product catalog** ignores existing UPCs (quantity unchanged)
+  and adds unseen UPCs once as an unknown placeholder (qty 1), highlighted
+  green and queued for lookup. Each mode stays ON across database
+  switches/new databases and its button (`Audit lost tags: ON` /
+  `Audit product catalog: ON`) plus window title show the active state.
+  Highlights appear only in the matching mode and disappear in the default
+  and Audit inventory modes. The **Anomalies** popup is split into **Missing
+  tags** and **New items** sections — with a reset-marks action for the
+  current database. Desktop Qt, legacy Tk and web `/inventory/` match.
 - **Audit inventory mode (toolbar toggle)** — recount override flow with
   explicit confirmation: scanning an item already in the current database opens
   the **Override stock count** dialog showing the product, current Barcode
@@ -535,21 +537,28 @@ kept as an unknown row with its quantity. Scanning the same queued code
 again immediately increments its quantity instead of starting a second
 lookup.
 
-**Audit catalog mode (GUI):** press **Audit catalog** on the toolbar to
-switch scanning into catalog-curation mode. Every scan first checks the
-current database by UPC: if the UPC exists (found or unknown), the scan is
-ignored with no quantity change and no lookup. If it is new, it is saved once
-as an unknown placeholder with qty 1 and added to that database's persistent
-lookup queue exactly like a normal unknown scan. Audit mode persists when you
-switch databases or create a new one, so you can walk aisle by aisle; new-UPC
-lookups keep finishing per database through the same per-database queue. The
-button turns highlighted (`Audit catalog: ON`) and the window title appends
-`AUDIT CATALOG` while active. While active, newly scanned items are marked
-green (`audit-new`) and unscanned catalog items are marked amber
-(`audit-missing`); the marks are per database and reset with **Anomalies** →
-**Reset audit marks** (or when switching modes). **Anomalies** opens a popup
-with only those two lists — new items added in this audit and catalog items
-missed by the scan — for quick isolated review.
+**Audit lost tags mode (GUI):** press **Audit lost tags** on the toolbar to
+mark known catalog items as seen while walking the aisle. Each scan checks
+the current database by UPC: an existing item is marked seen (no quantity
+change, no lookup); an unknown UPC is skipped with a log message directing
+you to Audit product catalog. Once any catalog item is marked seen, unscanned
+catalog items are highlighted amber (`audit-missing`) as missing tags. The
+button turns highlighted (`Audit lost tags: ON`) and the window title appends
+`AUDIT LOST TAGS` while active. Marks persist per database and reset with
+**Anomalies** → **Reset audit marks**.
+
+**Audit product catalog mode (GUI):** press **Audit product catalog** on the
+toolbar to scan for new items against the existing database. Existing UPCs
+are ignored (no quantity change, no lookup). A new UPC is added once as an
+unknown placeholder with qty 1, highlighted green (`audit-new`), and queued
+for that database's persistent lookup queue. The button shows
+`Audit product catalog: ON` and the window title appends
+`AUDIT PRODUCT CATALOG`. Both catalog modes and Audit inventory are mutually
+exclusive.
+
+**Anomalies:** opens a popup split into **Missing tags** and **New items**
+sections, each with its own count, empty-state hint and table; **Reset audit
+marks** clears both lists for the current database.
 
 **Audit inventory mode (GUI):** press **Audit inventory** on the toolbar (green
 `Audit inventory: ON`; window title appends `AUDIT INVENTORY`). Scanning a UPC
