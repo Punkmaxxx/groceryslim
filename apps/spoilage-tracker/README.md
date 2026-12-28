@@ -32,6 +32,13 @@ Spoiled stock can be **marked thrown away**: selecting an entry and pressing
 confirm the row stays visible with **strikethrough**, stock/report quantities
 subtract the thrown units, and fully thrown entries drop out of reports.
 
+**Negative inventory stock exposure:** matched stock deductions are no longer
+clamped at zero, so over-sold or shrinkage quantities can leave a negative
+total in Barcode Inventory (shelf = negative total, back = 0); the desktop and
+web inventory apps surface **Negative (N)** quick-filtered rows in red and
+accept signed quantities in edit/bulk dialogs so bad numbers can be found and
+corrected. Spoilage lots still clamp at zero.
+
 **Merged shelf/backstock listing + Details + shared notes.** Shelf and backstock
 lots for the same product and expiration date are shown as **one listing row**
 (Stock column shows remaining units, Shelf / Back column shows `S n · B n`);

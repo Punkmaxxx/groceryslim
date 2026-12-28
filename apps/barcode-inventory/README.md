@@ -28,6 +28,12 @@ vendored `suiteqt/` framework with the other desktop apps.
   changes, manage categories, full data-quality/enrichment UI, workflow UI with
   per-aisle permissions, Sync Data, Live Mode, local-mode **CloudAgent**
   background pull/outbox events + exit merge, CSV/JSON export.
+- **Negative stock exposed:** `quantity_on_hand`, `shelf_stock` and
+  `back_stock` accept signed whole numbers end-to-end (SQLite, cloud sync, web
+  API/UI, edit/bulk dialogs, Qt/Tk) with no clamp at zero. Negative rows show
+  in red on web, the Qt/web quick filters include **Negative (N)**, and
+  `+1/-1` steps from negative values toward zero so bad stock numbers can be
+  found and corrected.
 - **One-release Tk escape hatch**: `python3 scanner_app.py --legacy-tk …` or
   `GROCERY_UI=tk python3 scanner_app.py …` runs the legacy Tk UI; every
   existing flag/default is preserved (`--db`, `--label`; default `databases/`,
