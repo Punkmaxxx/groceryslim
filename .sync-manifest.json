@@ -125,6 +125,7 @@
     "web/migrations/0017_manually_populated.sql",
     "web/migrations/0019_spoilage_entry_notes.sql",
     "web/migrations/0020_report_schedule.sql",
+    "web/migrations/0022_short_date_flags.sql",
     "web/package-lock.json",
     "web/package.json",
     "web/public/_headers",

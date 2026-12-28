@@ -15,7 +15,10 @@ product in your reference databases, then works in one of two modes:
    backstock lots (same expiration date) to stock. Blank field counts as 0; at
    least one must be greater than 0. Works on desktop Qt/Tk, CLI, and web
    (offline queues the shelf/backstock lots separately). Editing an existing
-   single lot keeps its quantity + location dialog.
+   single lot keeps its quantity + location dialog. Expiration dates 8 days or
+   fewer away trigger a red all-CAPS short-dated warning before saving, add the
+   lot to a separate short-date red-flag section, and create an urgent receiving
+   task for all admin users with the product's aisle database attached.
 2. **Inventory check mode** — asks first whether this is **shelf stock or
    backstock**, then **how many total units** were counted, then repeatedly
    asks for an expiration date + unit count until all counted units are
