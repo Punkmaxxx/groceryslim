@@ -8,10 +8,14 @@ escape hatch sharing the light palette): scan a UPC/EAN
 with a standard wireless barcode reader (HID / keyboard-wedge), it matches the
 product in your reference databases, then works in one of two modes:
 
-1. **Delivery check-in mode** — the usual popup asks for **Expiration date**
-   and **Stock / inventory** (units received), shows the product's **current
-   stock** (total and shelf/backstock split) plus the resulting total, and
-   automatically adds the entered units to stock.
+1. **Delivery check-in mode** — the popup asks for **Expiration date**, **Shelf
+   stock**, and **Backstock** entered together, shows the product's **current
+   stock** (total and shelf/backstock split) plus the resulting shelf/backstock/
+   total after this delivery, and automatically adds the entered shelf and
+   backstock lots (same expiration date) to stock. Blank field counts as 0; at
+   least one must be greater than 0. Works on desktop Qt/Tk, CLI, and web
+   (offline queues the shelf/backstock lots separately). Editing an existing
+   single lot keeps its quantity + location dialog.
 2. **Inventory check mode** — asks first whether this is **shelf stock or
    backstock**, then **how many total units** were counted, then repeatedly
    asks for an expiration date + unit count until all counted units are
