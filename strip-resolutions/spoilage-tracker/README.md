@@ -94,7 +94,7 @@ daily email is the same week report in plain text + color-coded HTML.
 
 ## Back-stocker web-only third mode (2026-12-29 — latest)
 
-- **Back-stocker mode (web only):** the `/spoilage/` mode toggle adds **Back-stocker** next to Delivery check-in / Inventory check. It replaces the toolbar, filters, dashboard, table and activity log with a stripped `#backstockPanel`: scan a UPC, see **Shelf now** / **Backstock now** / **Total · fixed**, edit either linked count so only backstock → shelf moves occur and the total never changes, then press the full-width blue **Move N to shelf** button. `POST /api/expirations/backstock-move` moves units FEFO across backstock lots onto shelf lots and records undoable history; **Barcode Inventory numbers are never changed or synced in this mode**. Web tests **114/114** (slim, CoPOS excluded); shell `groceryslim-shell-v22`; no D1 migration.
+- **Back-stocker mode (web only):** the `/spoilage/` mode toggle adds **Back-stocker** next to Delivery check-in / Inventory check. It replaces the toolbar, filters, dashboard, table and activity log with a stripped `#backstockPanel`: scan a UPC, see **Shelf now** / **Backstock now** / **Total · fixed**, type the answer to **How many did you stock on the shelf?** (preview shows Shelf and Backstock before → after so the total never changes), then press the full-width blue **Stock N on shelf** button. `POST /api/expirations/backstock-move` (`move: N`) moves units FEFO across backstock lots onto shelf lots and records undoable history; **Barcode Inventory numbers are never changed or synced in this mode**. Web tests **114/114** (slim, CoPOS excluded); shell `groceryslim-shell-v23`; no D1 migration.
 
 ## Local↔web UI/feature parity wave (2026-12-28)
 
