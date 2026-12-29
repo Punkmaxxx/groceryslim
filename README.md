@@ -45,7 +45,7 @@ and its test are excluded by name, matching the reverse-applied Tk Commit.
 **Slim web pages:** the cloud bundle gets its own `slim-web/` overlays — a new
 **Groceryslim** landing page (`public/index.html` — two app cards, AGPL footer,
 no CoPOS card) and landing stylesheet (`public/landing.css`), a slim service
-worker (`public/sw.js`, shell `groceryslim-shell-v24`), and slim-branded titles
+worker (`public/sw.js`, shell `groceryslim-shell-v25`), and slim-branded titles
 and nav for the `/spoilage/` and `/inventory/` pages. The CoPOS web area is
 removed outright: `public/co-pos/**`, `src/copos_*.js`, the `/api/copos/*`
 routes and imports in `src/index.js`, CoPOS page labels, CoPOS migrations
@@ -122,10 +122,10 @@ identifier, data file or secret).
 
 ## Latest snapshot wave (2026-12-28)
 
-- **Back-stocker (web-only, 2026-12-29):** the `/spoilage/` mode toggle now has a third **Back-stocker** button — scan a UPC, answer **How many did you stock on the shelf?** (backstock goes down by that amount; total fixed, Barcode Inventory untouched), save via `POST /api/expirations/backstock-move` (`move: N`); stripped panel hides toolbar/filters/dashboard/table/activity; slim shell `groceryslim-shell-v24`; web tests **114/114** (slim).
+- **Back-stocker (web-only, 2026-12-29):** the `/spoilage/` mode toggle now has a third **Back-stocker** button — scan a UPC, answer **How many did you stock on the shelf?** (backstock goes down by that amount; total fixed, Barcode Inventory untouched), save via `POST /api/expirations/backstock-move` (`move: N`); stripped panel hides toolbar/filters/dashboard/table/activity; slim shell `groceryslim-shell-v25`; web tests **114/114** (slim).
 - **Daily movement shelf-first (2026-12-29):** movement import/apply (desktop Qt/Tk/CLI and web Worker) takes Qty Sold / Qty Spoiled out of shelf stock first and then backstock, using the Spoilage Tracker's current tracked shelf/back split when it agrees with the inventory total (e.g. after Back-stocker moves); inventory rows and spoilage lots end aligned. Tests: **69/69**, web **160/160** / slim **114/114**.
-- **Negative stock in every aisle DB (2026-12-29):** movement matching prefers the proper aisle database over a stale Default duplicate (Default stays staging for unmatched sales sorted manually), so every aisle database receives movement updates and can go negative (shelf stock first, then backstock). Tests: copos-bridge **70/70**, web **161/161**, slim **114/114**; slim shell `groceryslim-shell-v24`.
-- **Inventory/spoilage parity and mobile UX (updated):** inventory web gains desktop-ordered controls, selected-row bulk category, manual add, +1/−1 Qty and reset audit marks; spoilage web aligns Data menu/hidden thrown-away counts, restores the two-button **Delivery check-in** / **Inventory check** mode toggle, and lays out the Inventory-check total step (Back + Cancel check row, full-width blue Continue below) and lots step (Remove last + Cancel check row, full-width blue Add lot below) with exactly one Cancel check per step. Upstream spoilage-tracker `92f9b83`; shell `groceryslim-shell-v24`; web 114/114 and inventory Qt 174/174 in the latest run.
+- **Negative stock in every aisle DB (2026-12-29):** movement matching prefers the proper aisle database over a stale Default duplicate (Default stays staging for unmatched sales sorted manually), so every aisle database receives movement updates and can go negative (shelf stock first, then backstock). Tests: copos-bridge **70/70**, web **161/161**, slim **114/114**; slim shell `groceryslim-shell-v25`.
+- **Inventory/spoilage parity and mobile UX (updated):** inventory web gains desktop-ordered controls, selected-row bulk category, manual add, +1/−1 Qty and reset audit marks; spoilage web aligns Data menu/hidden thrown-away counts, restores the two-button **Delivery check-in** / **Inventory check** mode toggle, and lays out the Inventory-check total step (Back + Cancel check row, full-width blue Continue below) and lots step (Remove last + Cancel check row, full-width blue Add lot below) with exactly one Cancel check per step. Upstream spoilage-tracker `6496841`; shell `groceryslim-shell-v25`; web 114/114 and inventory Qt 174/174 in the latest run.
 
 ## Linux `.deb` package (desktop edition)
 
@@ -230,10 +230,10 @@ its reference catalogue (override with `SPOILAGE_REFERENCE_DIR`).
 # data layer + legacy Tk UI
 (cd apps/barcode-inventory  && xvfb-run -a python3 -m unittest test_inventory)   # 176 tests
 (cd apps/spoilage-tracker   && xvfb-run -a python3 -m unittest test_spoilage)    # 72 tests
-(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 114 tests
+(cd apps/spoilage-tracker/web && node --test tests/*.test.mjs)                    # 115 tests
 
 # PySide6 desktop UI + shared suiteqt (needs PySide6 6.12; offscreen)
-QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 174
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/inventory_qt/tests   # 176
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/spoilage_qt/tests     # 59
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/barcode-inventory/suiteqt/tests       # 53
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage-tracker/suiteqt/tests        # 53
@@ -245,7 +245,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 
 All suites pass in the snapshot after sanitization (data/Tk 176/72, Qt
 173/59/53, packaging 13+10, web 114/114 including the shared UI-parity tests;
-web shell `groceryslim-shell-v24`). Spoilage Tracker adds a 14-day **Trash can**
+web shell `groceryslim-shell-v25`). Spoilage Tracker adds a 14-day **Trash can**
 (restore deleted entries, automatic purge after 14 days) and hides fully
 thrown-away entries behind a default-off **Thrown away (N)** quick filter
 (like the inventory **Not found (N)** filter). Inventory Tk 176 / Qt 173 exclude the

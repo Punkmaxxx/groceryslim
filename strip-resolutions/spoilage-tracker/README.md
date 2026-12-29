@@ -92,7 +92,12 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Negative stock in every database (2026-12-29 — latest)
+## Default-new PLU check + aisle-first duplicate keeper (2026-12-29 — latest)
+
+- **No Default duplicates for aisle products:** the movement default-new check now includes PLU cross-check aliases for existing zero-padded unmatched products, so a UPC already in any aisle database (even outside the selected update scope) is never staged again in the Default database. Only genuinely unmatched numeric codes go to Default for manual sorting.
+- **Duplicate keeper:** data quality duplicate groups choose a default `keeper_slug` preferring a real aisle database over `Default` (then stocked, most complete, higher quantity); the duplicates table uses it. Slim web tests **115/115** (CoPOS tests excluded); shell `groceryslim-shell-v25`; no D1 migration.
+
+## Negative stock in every database (2026-12-29)
 
 - **Matching fix:** movement matching prefers the proper aisle database over a stale Default duplicate (after positive stock, before title/qty ties), so every aisle database receives its movement updates and can go negative (shelf stock first, then backstock). Unmatched numeric UPCs still auto-add to the Default database for manual sorting. Slim web tests **114/114** (CoPOS tests excluded); shell `groceryslim-shell-v24`; no D1 migration.
 
