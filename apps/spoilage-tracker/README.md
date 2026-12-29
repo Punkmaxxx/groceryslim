@@ -92,7 +92,11 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Back-stocker web-only third mode (2026-12-29 — latest)
+## Daily movement shelf-first split (2026-12-29 — latest)
+
+- **Shelf-first split:** CoPOS daily movement preview/apply uses current tracked spoilage shelf/backstock totals when they match the inventory total (including after Back-stocker moves, which don't change totals), taking sold/spoiled units out of shelf stock first and backstock afterwards; falls back to inventory row split shelf-first. Slim web tests **114/114** (slim, CoPOS excluded); shell unchanged **`groceryslim-shell-v23`**; no D1 migration.
+
+## Back-stocker web-only third mode (2026-12-29)
 
 - **Back-stocker mode (web only):** the `/spoilage/` mode toggle adds **Back-stocker** next to Delivery check-in / Inventory check. It replaces the toolbar, filters, dashboard, table and activity log with a stripped `#backstockPanel`: scan a UPC, see **Shelf now** / **Backstock now** / **Total · fixed**, type the answer to **How many did you stock on the shelf?** (preview shows Shelf and Backstock before → after so the total never changes), then press the full-width blue **Stock N on shelf** button. `POST /api/expirations/backstock-move` (`move: N`) moves units FEFO across backstock lots onto shelf lots and records undoable history; **Barcode Inventory numbers are never changed or synced in this mode**. Web tests **114/114** (slim, CoPOS excluded); shell `groceryslim-shell-v23`; no D1 migration.
 
