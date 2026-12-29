@@ -89,6 +89,12 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
+## Local↔web UI/feature parity wave (2026-12-28 — latest)
+
+- **Barcode Inventory web parity:** `/inventory/` exposes bulk category editing in the search row (`Category:` select + `Bulk ▾ → Set category` list) applying the category to all selected products; adds **+ Add product…** manual modal backed by `POST /api/inventory/products`; menus follow desktop order with all controls grouped consistently; desktop Qt Product ▾ gains **+1 Qty / −1 Qty** and Audit gets **Reset audit marks**. Web tests passed; shell `groceryslim-shell-v20`; no D1 migration.
+- **Spoilage web parity:** Data menu separator and hidden thrown-away group count aligned; mobile remains intentionally different.
+- **Platform differences:** slim excludes the optional adapter tools; desktop native file pickers/backup remain platform-specific.
+
 ## PySide6 desktop UI (default)
 
 `spoilage_app.py` launches the PySide6 (Qt 6 Widgets) port in `spoilage_qt/`

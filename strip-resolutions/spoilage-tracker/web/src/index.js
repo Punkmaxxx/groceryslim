@@ -322,6 +322,10 @@ async function handleApi(request, env, url, ctx) {
     if (!auth.permissions.canWriteInventory) return forbid();
     return invprod.handleBulkQuantityBatch(request, env, auth);
   }
+  if (path === "/api/inventory/products" && method === "POST") {
+    if (!auth.permissions.canWriteInventory) return forbid();
+    return invprod.handleCreateProduct(request, env, auth);
+  }
   const moveMatch = /^\/api\/inventory\/products\/([^/]+)\/move$/.exec(path);
   if (moveMatch) {
     let upc;

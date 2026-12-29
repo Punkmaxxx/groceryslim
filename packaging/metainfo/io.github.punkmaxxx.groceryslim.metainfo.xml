@@ -53,6 +53,12 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.2" date="2026-12-30">
+      <url type="details">https://github.com/YOUR-ORG/groceryslim/releases/tag/v0.2.2</url>
+      <description>
+        <p>Local↔web parity snapshot: inventory web bulk-category, manual add, +1/−1 Qty and reset-audit parity; desktop inventory +1/−1 Qty; mobile inventory-check Continue/Cancel bottom layout; web shell v20.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-24">
       <description>
         <p>PySide6 (Qt 6) desktop UI by default with a one-release legacy Tk escape hatch; read-only code under /opt with a per-user data folder, backed-up migration from Tk-era installs, a first-run setup wizard, diagnostics and non-interactive setup.</p>
