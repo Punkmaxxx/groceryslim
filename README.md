@@ -45,7 +45,7 @@ and its test are excluded by name, matching the reverse-applied Tk Commit.
 **Slim web pages:** the cloud bundle gets its own `slim-web/` overlays — a new
 **Groceryslim** landing page (`public/index.html` — two app cards, AGPL footer,
 no CoPOS card) and landing stylesheet (`public/landing.css`), a slim service
-worker (`public/sw.js`, shell `groceryslim-shell-v16`), and slim-branded titles
+worker (`public/sw.js`, shell `groceryslim-shell-v18`), and slim-branded titles
 and nav for the `/spoilage/` and `/inventory/` pages. The CoPOS web area is
 removed outright: `public/co-pos/**`, `src/copos_*.js`, the `/api/copos/*`
 routes and imports in `src/index.js`, CoPOS page labels, CoPOS migrations
@@ -238,7 +238,7 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 
 All suites pass in the snapshot after sanitization (data/Tk 176/72, Qt
 173/59/53, packaging 13+10, web 110/110 including the shared UI-parity tests;
-web shell `groceryslim-shell-v16`). Spoilage Tracker adds a 14-day **Trash can**
+web shell `groceryslim-shell-v18`). Spoilage Tracker adds a 14-day **Trash can**
 (restore deleted entries, automatic purge after 14 days) and hides fully
 thrown-away entries behind a default-off **Thrown away (N)** quick filter
 (like the inventory **Not found (N)** filter). Inventory Tk 176 / Qt 173 exclude the
