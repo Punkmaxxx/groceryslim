@@ -85,11 +85,18 @@ the scanner inventory: every stock-changing operation (delivery check-in,
 inventory check, edit, thrown-away mark, delete, undo and desktop cloud sync)
 mirrors the resulting remaining shelf/backstock/total units onto the matching
 Barcode Inventory product so **both inventories stay in absolute parity**.
+**Exception:** the web-only **Back-stocker** mode moves stock between spoilage
+shelf/backstock lots without changing totals or touching the Barcode Inventory
+product.
 The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Local↔web UI/feature parity wave (2026-12-28 — latest)
+## Back-stocker web-only third mode (2026-12-29 — latest)
+
+- **Back-stocker mode (web only):** the `/spoilage/` mode toggle adds **Back-stocker** next to Delivery check-in / Inventory check. It replaces the toolbar, filters, dashboard, table and activity log with a stripped `#backstockPanel`: scan a UPC, see **Shelf now** / **Backstock now** / **Total · fixed**, edit either linked count so only backstock → shelf moves occur and the total never changes, then press the full-width blue **Move N to shelf** button. `POST /api/expirations/backstock-move` moves units FEFO across backstock lots onto shelf lots and records undoable history; **Barcode Inventory numbers are never changed or synced in this mode**. Web tests **114/114** (slim, CoPOS excluded); shell `groceryslim-shell-v22`; no D1 migration.
+
+## Local↔web UI/feature parity wave (2026-12-28)
 
 - **Barcode Inventory web parity:** `/inventory/` exposes bulk category editing in the search row (`Category:` select + `Bulk ▾ → Set category` list) applying the category to all selected products; adds **+ Add product…** manual modal backed by `POST /api/inventory/products`; menus follow desktop order with all controls grouped consistently; desktop Qt Product ▾ gains **+1 Qty / −1 Qty** and Audit gets **Reset audit marks**. Web tests passed; shell `groceryslim-shell-v20`; no D1 migration.
 - **Spoilage web parity:** Data menu separator and hidden thrown-away group count aligned; mobile remains intentionally different.
