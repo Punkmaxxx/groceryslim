@@ -92,7 +92,11 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Daily movement shelf-first split (2026-12-29 — latest)
+## Negative stock in every database (2026-12-29 — latest)
+
+- **Matching fix:** movement matching prefers the proper aisle database over a stale Default duplicate (after positive stock, before title/qty ties), so every aisle database receives its movement updates and can go negative (shelf stock first, then backstock). Unmatched numeric UPCs still auto-add to the Default database for manual sorting. Slim web tests **114/114** (CoPOS tests excluded); shell `groceryslim-shell-v24`; no D1 migration.
+
+## Daily movement shelf-first split (2026-12-29)
 
 - **Shelf-first split:** CoPOS daily movement preview/apply uses current tracked spoilage shelf/backstock totals when they match the inventory total (including after Back-stocker moves, which don't change totals), taking sold/spoiled units out of shelf stock first and backstock afterwards; falls back to inventory row split shelf-first. Slim web tests **114/114** (slim, CoPOS excluded); shell unchanged **`groceryslim-shell-v23`**; no D1 migration.
 
