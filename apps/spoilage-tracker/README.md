@@ -92,7 +92,12 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Alphabetical database dropdowns (2026-12-29 — latest)
+## Unknown-product dialog + per-user permissions (2026-12-30 — latest)
+
+- **Unknown product scan dialog:** web `/spoilage/` now opens `#unknownProductModal` on a 404 scan with the exact guidance to add the item with the Barcode Inventory App and choose the right aisle/database; buttons **Open Barcode Inventory** (navigates `/inventory/?add=<UPC>`, prefilled Add product, disabled without `canCreateProducts`) and **Cancel**. Desktop Qt/Tk use `inventory_link.py` to launch sibling `barcode-inventory/scanner_app.py --add-upc <UPC>`.
+- **Granular permissions:** 27-permission catalog (Admin / Manager / Staff / Read-only presets) plus per-user overrides stored in `users.permissions` (`0024_user_permissions.sql`); workflow Users dialog in web, Qt and Tk has grouped toggles/reset with last-`Manage users` guard. Server + desktop enforce create products, remove stock, reset stock, metadata edits, import/populate, audits, spoilage throw-away/inventory-check reset, price batches and category changes.
+- **Verified slim:** web tests **119/119**, barcode Tk **176/176**, barcode Qt **176/176**, spoilage Qt **59/59**; slim shell `groceryslim-shell-v26`. No runtime/data files added; no personal identifiers.
+## Alphabetical database dropdowns (2026-12-29)
 
 - **Dropdowns A–Z across the suite:** Qt and Tk database dropdowns/menus (barcode-inventory, spoilage-tracker, copos-bridge, copos-sim) sort database labels case-insensitively at display time; `order.json` saved ordering is ignored for dropdowns (Edit databases reorder list still shows manual order). Web DB lists/meta sort `label COLLATE NOCASE` / `source COLLATE NOCASE` so every `/inventory/`, `/spoilage/` and `/co-pos/` picker is alphabetical. Slim web tests **115/115**; slim Tk **176/176**; slim Qt **176/176**; shell stays `groceryslim-shell-v25`.
 ## Default-new PLU check + aisle-first duplicate keeper (2026-12-29)
