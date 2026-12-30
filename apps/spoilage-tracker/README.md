@@ -92,7 +92,10 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Default-new PLU check + aisle-first duplicate keeper (2026-12-29 — latest)
+## Alphabetical database dropdowns (2026-12-29 — latest)
+
+- **Dropdowns A–Z across the suite:** Qt and Tk database dropdowns/menus (barcode-inventory, spoilage-tracker, copos-bridge, copos-sim) sort database labels case-insensitively at display time; `order.json` saved ordering is ignored for dropdowns (Edit databases reorder list still shows manual order). Web DB lists/meta sort `label COLLATE NOCASE` / `source COLLATE NOCASE` so every `/inventory/`, `/spoilage/` and `/co-pos/` picker is alphabetical. Slim web tests **115/115**; slim Tk **176/176**; slim Qt **176/176**; shell stays `groceryslim-shell-v25`.
+## Default-new PLU check + aisle-first duplicate keeper (2026-12-29)
 
 - **No Default duplicates for aisle products:** the movement default-new check now includes PLU cross-check aliases for existing zero-padded unmatched products, so a UPC already in any aisle database (even outside the selected update scope) is never staged again in the Default database. Only genuinely unmatched numeric codes go to Default for manual sorting.
 - **Duplicate keeper:** data quality duplicate groups choose a default `keeper_slug` preferring a real aisle database over `Default` (then stocked, most complete, higher quantity); the duplicates table uses it. Slim web tests **115/115** (CoPOS tests excluded); shell `groceryslim-shell-v25`; no D1 migration.

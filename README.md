@@ -122,10 +122,11 @@ identifier, data file or secret).
 
 ## Latest snapshot wave (2026-12-28)
 
+- **Alphabetical database dropdowns (2026-12-29 — latest):** database labels are sorted case-insensitively in every Qt/Tk dropdown/menu (inventory, spoilage, simulator/bridge) and every web DB/source list query, so selectors are A–Z regardless of saved `order.json`/`sort_order` (Edit databases reorder list still reflects manual order). Duplicate data-quality cleanup keeps the aisle-first keeper and multi-select batch delete; the movement Default-new check includes PLU aliases across every aisle DB. Slim tests: Tk **176/176**, Qt **176/176** (inventory) / **59/59** (spoilage), web **115/115**; shell `groceryslim-shell-v25`; upstream `f3bc1db` (spoilage), `9cafa30` (barcode-inventory), `98aacf7` (copos-bridge), `bcae4fe` (copos-sim).
 - **Back-stocker (web-only, 2026-12-29):** the `/spoilage/` mode toggle now has a third **Back-stocker** button — scan a UPC, answer **How many did you stock on the shelf?** (backstock goes down by that amount; total fixed, Barcode Inventory untouched), save via `POST /api/expirations/backstock-move` (`move: N`); stripped panel hides toolbar/filters/dashboard/table/activity; slim shell `groceryslim-shell-v25`; web tests **114/114** (slim).
 - **Daily movement shelf-first (2026-12-29):** movement import/apply (desktop Qt/Tk/CLI and web Worker) takes Qty Sold / Qty Spoiled out of shelf stock first and then backstock, using the Spoilage Tracker's current tracked shelf/back split when it agrees with the inventory total (e.g. after Back-stocker moves); inventory rows and spoilage lots end aligned. Tests: **69/69**, web **160/160** / slim **114/114**.
 - **Negative stock in every aisle DB (2026-12-29):** movement matching prefers the proper aisle database over a stale Default duplicate (Default stays staging for unmatched sales sorted manually), so every aisle database receives movement updates and can go negative (shelf stock first, then backstock). Tests: copos-bridge **70/70**, web **161/161**, slim **114/114**; slim shell `groceryslim-shell-v25`.
-- **Inventory/spoilage parity and mobile UX (updated):** inventory web gains desktop-ordered controls, selected-row bulk category, manual add, +1/−1 Qty and reset audit marks; spoilage web aligns Data menu/hidden thrown-away counts, restores the two-button **Delivery check-in** / **Inventory check** mode toggle, and lays out the Inventory-check total step (Back + Cancel check row, full-width blue Continue below) and lots step (Remove last + Cancel check row, full-width blue Add lot below) with exactly one Cancel check per step. Upstream spoilage-tracker `6496841`; shell `groceryslim-shell-v25`; web 114/114 and inventory Qt 174/174 in the latest run.
+- **Inventory/spoilage parity and mobile UX (updated):** inventory web gains desktop-ordered controls, selected-row bulk category, manual add, +1/−1 Qty and reset audit marks; spoilage web aligns Data menu/hidden thrown-away counts, restores the two-button **Delivery check-in** / **Inventory check** mode toggle, and lays out the Inventory-check total step (Back + Cancel check row, full-width blue Continue below) and lots step (Remove last + Cancel check row, full-width blue Add lot below) with exactly one Cancel check per step. Upstream spoilage-tracker `6496841`; shell `groceryslim-shell-v25`; web 114/114 and inventory Qt 176/176 and web 115/115 in the latest run.
 
 ## Linux `.deb` package (desktop edition)
 
@@ -244,11 +245,11 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s apps/spoilage
 ```
 
 All suites pass in the snapshot after sanitization (data/Tk 176/72, Qt
-173/59/53, packaging 13+10, web 114/114 including the shared UI-parity tests;
+176/59/53, packaging 13+10, web 115/115 including the shared UI-parity tests;
 web shell `groceryslim-shell-v25`). Spoilage Tracker adds a 14-day **Trash can**
 (restore deleted entries, automatic purge after 14 days) and hides fully
 thrown-away entries behind a default-off **Thrown away (N)** quick filter
-(like the inventory **Not found (N)** filter). Inventory Tk 176 / Qt 173 exclude the
+(like the inventory **Not found (N)** filter). Inventory Tk 176 / Qt 176 exclude the
 CoPOS-only tests and include the shared scanner burst-queue + right-click
 manually-populated bulk actions, the hidden/view **Not found (N)** quick chip
 (+ Product ▾ toggle in the Qt app) with unknown-last sorting, **Product ▾ →
