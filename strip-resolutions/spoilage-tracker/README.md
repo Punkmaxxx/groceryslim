@@ -446,8 +446,9 @@ One Cloudflare Worker + D1 backend now serves both apps:
   toggle** (per-item units-on-hand popup,
   prefilled absolute stock, Enter or 5-second auto-save, scan next UPC to save
   and advance), **Sync Data modal** (add local new items to cloud, bring cloud
-  new items into local, merge both ways additive-only, or wipe local backup
-  and refresh from cloud), multi-select checkboxes + Shift/Ctrl-click range +
+  new items into local, merge both ways additive-only, override cloud with
+  local deletes/moves/database changes after bulk reorganizing, or wipe local
+  backup and refresh from cloud), multi-select checkboxes + Shift/Ctrl-click range +
   select-all and admin **↻ Re-lookup selected** (bulk sequential re-lookup) /
   bulk Delete selected, database management (new/rename/copy/clear/delete),
   export. On phones the product list uses **compact cards** (essentials in

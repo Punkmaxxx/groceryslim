@@ -601,7 +601,8 @@ cloud catalog served by `https://store.example.invalid`:
 
 | Mode | Effect |
 |---|---|
-| **Merge both ways (recommended)** | Add local new items/databases/categories to cloud (missing rows only), then bring cloud new items into local. Existing items and quantities on either side are never overwritten. |
+| **Merge both ways (recommended)** | Add local new items/databases/categories to cloud (missing rows only), then bring cloud new items into local. Existing items and quantities on either side are never overwritten. Cloud rows with a pending local delete/move outbox op are skipped. |
+| **Override cloud with local (push deletes & moves)** | Make the cloud catalog match this computer: local products write/overwrite cloud (preserving moves into destination databases), cloud-only products and extra cloud databases are soft-deleted, and cloud lookup queue entries for locally-found items are cleared. Backs up the cloud export to `databases/backups/sync-override-cloud-<timestamp>.json`, clears the outbox and records new cloud revisions locally. Use after bulk reorganizing/pruning locally. |
 | **Add local new items to cloud only** | Upload rows/databases present locally but missing from cloud. Existing cloud rows (including quantities and soft-deleted tombstones) are skipped. |
 | **Bring cloud new items into local only** | Download active cloud rows/databases missing locally. Existing local rows are preserved. |
 | **Wipe local & refresh from cloud** | Back up `databases/*.db`, `order.json`, `categories.json` to `databases/backups/sync-refresh-<timestamp>/`, then completely replace the local catalog with the active cloud copy. Cloud is untouched. |
