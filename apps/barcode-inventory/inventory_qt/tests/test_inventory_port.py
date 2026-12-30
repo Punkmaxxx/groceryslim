@@ -49,6 +49,7 @@ from dialogs import (  # noqa: E402
     InventoryAuditDialog,
     ManualAddDialog,
     ProductDetailsDialog,
+    QuickAddProductDialog,
     UndoHistoryDialog,
 )
 from models import (  # noqa: E402
@@ -1066,6 +1067,31 @@ class TestDetailsManualAndDelete(QtInventoryCase):
 
 
 # ── Search / sort / table columns / audit catalog ────────────────────
+    def test_quick_add_requires_database_selection_and_lands_on_chosen_db(self):
+        w = self.make_window()
+        ok, dairy = w.create_database("Dairy")
+        self.assertTrue(ok)
+        self.assertEqual(w.label, dairy)
+        w._switch_db("Default")
+        self.assertEqual(w.label, "Default")
+        dlg = QuickAddProductDialog(w, "012000161555", sorted(w.registry.list_labels()))
+        self.assertFalse(dlg.add_btn.isEnabled())
+        idx = dlg.combo.findText(dairy)
+        self.assertGreater(idx, 0)
+        dlg.combo.setCurrentIndex(idx)
+        self.assertTrue(dlg.add_btn.isEnabled())
+        dlg.close()
+        ok, row = w.quick_add_product_to_label("  012000161555  ", dairy)
+        self.assertTrue(ok, row)
+        self.assertEqual(w.label, dairy)
+        row = w.db.get("012000161555")
+        self.assertIsNotNone(row)
+        self.assertEqual(int(row["quantity_on_hand"]), 0)
+        self.assertEqual(row["lookup_status"], "not_found")
+        self.assertIn("012000161555", w._pending_jobs.get(w._current_slug(), {}))
+        self.assertIn("quick", w.log_text().lower() if callable(getattr(w, "log_text", None)) else "")
+
+
 class TestTableSearchSortAuditCatalog(QtInventoryCase):
     def test_table_columns_search_filter_and_sort(self):
         w = self.make_window()

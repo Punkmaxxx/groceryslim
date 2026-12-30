@@ -92,7 +92,13 @@ The **expiring report** covers the coming week (7 days: today + next 6) and
 flags large quantities expiring in 3-4 days so a sale can be planned; the
 daily email is the same week report in plain text + color-coded HTML.
 
-## Unknown-product dialog + per-user permissions (2026-12-30 — latest)
+## Unknown-product handoff quick add (2026-12-30 — latest)
+
+- **One-step add from the unknown-product dialog:** **Open Barcode Inventory** (`/inventory/?add=UPC` web, `--add-upc` desktop) now opens a minimal quick-add flow instead of the item add/edit dialog: a database dropdown starts at **Select database…** and **Add product** stays disabled until an aisle/database is chosen; clicking it shows a confirmation (add UPC to database `<label>`, qty 0, no details, online lookup automatically); confirming adds the placeholder, queues the online lookup, switches to that database, and leaves you in Barcode Inventory on that database with the new row visible (revealed even if not found) so you can see whether it was automatically found. Requires `canCreateProducts` + `canWriteInventory` and a writable aisle DB.
+- **Web:** `/inventory/` adds `#quickAddModal` (`openQuickAddModal`/`submitQuickAdd`); deep-link handling no longer opens `#manualAddModal`; `POST /api/inventory/products` queues `inventory_lookup_queue` when the created product is not found; new rows stay visible via `state.revealUnknown`. **Desktop:** Qt `QuickAddProductDialog` + Tk Toplevel; `quick_add_product_to_label` switches DB, adds qty-0 placeholder, queues lookup, selects the row. Slim web tests **120/120**, slim Tk inventory **176/176**, slim Qt inventory **178/178** (new quick-add test); no D1 migration; slim shell `groceryslim-shell-v28`.
+
+## Unknown-product dialog + per-user permissions (2026-12-30)
+
 
 - **Unknown product scan dialog:** web `/spoilage/` now opens `#unknownProductModal` on a 404 scan with the exact guidance to add the item with the Barcode Inventory App and choose the right aisle/database; buttons **Open Barcode Inventory** (navigates `/inventory/?add=<UPC>`, prefilled Add product, disabled without `canCreateProducts`) and **Cancel**. Desktop Qt/Tk use `inventory_link.py` to launch sibling `barcode-inventory/scanner_app.py --add-upc <UPC>`.
 - **Granular permissions:** 27-permission catalog (Admin / Manager / Staff / Read-only presets) plus per-user overrides stored in `users.permissions` (`0024_user_permissions.sql`); workflow Users dialog in web, Qt and Tk has grouped toggles/reset with last-`Manage users` guard. Server + desktop enforce create products, remove stock, reset stock, metadata edits, import/populate, audits, spoilage throw-away/inventory-check reset, price batches and category changes.

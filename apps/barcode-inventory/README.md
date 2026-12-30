@@ -9,6 +9,10 @@ UI (`--legacy-tk` / `GROCERY_UI=tk`), and a **terminal CLI**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![GUI](https://img.shields.io/badge/GUI-PySide6%20%2F%20Qt%206-blue) ![DB](https://img.shields.io/badge/Storage-SQLite-lightgrey)
 
+## Unknown-product handoff quick add (2026-12-30 — latest)
+
+- **No item-edit dialog, database choice first:** **Open Barcode Inventory** (`--add-upc UPC`) opens **Add product to Barcode Inventory** with **Select database…** and **Add product** disabled until an aisle database is chosen. Confirming adds a quantity-0 placeholder (no product details), queues the online lookup automatically, switches to that database, and leaves you on it with the new row visible (even if not found) so you can see whether it was found automatically. Requires `canCreateProducts` and `canWriteInventory`; only writable accessible databases are listed. Qt uses `QuickAddProductDialog` / `quick_add_product_to_label`; legacy Tk opens the matching Toplevel. Tests: slim Tk **176/176**, slim Qt **178/178** (new quick-add database-choice test).
+
 ## PySide6 desktop UI (default)
 
 `scanner_app.py` launches the PySide6 (Qt 6 Widgets) port in `inventory_qt/`

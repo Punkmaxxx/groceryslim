@@ -5375,6 +5375,103 @@ class ScannerApp:
         self._last_scan = (code, time.monotonic())
         self.process_scan(code)
 
+    def quick_add_product_to_label(self, upc, label):
+        if self._guard_all_databases("add products"):
+            return False, "Choose one database first."
+        if not self._workflow_perm("canCreateProducts", True) or not self._workflow_perm("canWriteInventory", True):
+            return False, "Your account does not have permission to create new products."
+        code = normalize_code(str(upc or ""))
+        if not code or not code.isdigit():
+            return False, "Invalid UPC/EAN."
+        target = display_label(slugify(str(label or "")))
+        allowed = self._workflow_allowed_labels(self.registry.list_labels())
+        if target not in allowed:
+            return False, "Choose an aisle database you can access."
+        if self._workflow_access_label(target) not in ("write", "manage"):
+            return False, f"You only have read access to '{target}'."
+        if slugify(target) != slugify(self.label):
+            self._switch_db(target)
+        if slugify(target) != slugify(self.label):
+            return False, f"Could not switch to '{target}'."
+        if not self._workflow_write_ok("add products", target):
+            return False, f"You do not have write access to '{target}'."
+        existing = self.db.get(code)
+        if existing is not None:
+            self.refresh_list(prefer_code=code)
+            return True, existing
+        rec = self.db.record_scan(code, {"lookup_status": "not_found"}, [], 0)
+        try:
+            self._mirror_spoilage_after_stock_change(code)
+        except Exception:
+            pass
+        self._queue_refresh(code, log=True)
+        self._log(f"Quick add: added product {code} to '{self.label}' — queued for automatic lookup.")
+        self.refresh_list(prefer_code=code)
+        return True, self.db.get(code) or rec
+
+    def open_quick_add_for_upc(self, upc):
+        code = normalize_code(str(upc or ""))
+        if not code or not code.isdigit():
+            return None
+        if self._guard_all_databases("add products"):
+            return None
+        if not self._workflow_perm("canCreateProducts", True) or not self._workflow_perm("canWriteInventory", True):
+            self._log("Workflow: quick add blocked — your account does not have permission to create products.")
+            return None
+        labels = [lbl for lbl in sorted(self._workflow_allowed_labels(self.registry.list_labels()),
+                                        key=str.casefold)
+                  if self._workflow_access_label(lbl) in ("write", "manage")]
+        if not labels:
+            self._log("Workflow: quick add blocked — no writable aisle databases available.")
+            return None
+        win = tk.Toplevel(self.root)
+        win.title("Add product to Barcode Inventory")
+        win.transient(self.root)
+        try:
+            win.grab_set()
+        except Exception:
+            pass
+        body = ttk.Frame(win, padding=18)
+        body.pack(fill="both", expand=True)
+        ttk.Label(body, text=f"UPC/EAN {code}", font=("TkDefaultFont", 12, "bold")).pack(anchor="w")
+        ttk.Label(body, text=("Choose the aisle/database this item belongs in. The item is "
+                              "added with quantity 0 and no product details; the online lookup "
+                              "runs automatically so you can see whether it was found."),
+                  wraplength=460, justify="left").pack(anchor="w", pady=(6, 10))
+        ttk.Label(body, text="Database to add this item to").pack(anchor="w")
+        values = ["Select database…"] + labels
+        combo = ttk.Combobox(body, state="readonly", values=values, width=38)
+        combo.current(0)
+        combo.pack(anchor="w", pady=(2, 10))
+        row = ttk.Frame(body)
+        row.pack(fill="x", pady=(8, 0))
+        add_btn = tk.Button(row, text="Add product", state="disabled")
+        cancel = tk.Button(row, text="Cancel", command=win.destroy)
+        cancel.pack(side="right")
+        add_btn.pack(side="right", padx=(0, 8))
+
+        def on_pick(_event=None):
+            add_btn.configure(state="normal" if combo.current() > 0 else "disabled")
+
+        def on_add():
+            if combo.current() <= 0:
+                return
+            chosen = combo.get().strip()
+            if not messagebox.askyesno(
+                    "Confirm add product",
+                    f"Add product {code} to database '{chosen}'?\n\n"
+                    "It will be added with quantity 0 and no product details; the "
+                    "online lookup runs automatically.", parent=win):
+                return
+            win.destroy()
+            ok, msg = self.quick_add_product_to_label(code, chosen)
+            if not ok:
+                self._log(str(msg))
+
+        combo.bind("<<ComboboxSelected>>", on_pick)
+        add_btn.configure(command=on_add)
+        return win
+
     def _manual_add(self, event=None):
         code = normalize_code(self.scan_entry.get())
         if not code:
@@ -6103,6 +6200,8 @@ def main_tk(argv=None) -> int:
                              "label: --label \"Canned Goods\" (creates "
                              "databases/canned-goods.db if needed). "
                              "Default: the 'default' database.")
+    parser.add_argument("--add-upc", default=None,
+                        help="quick-add the UPC/EAN to a chosen database after launch")
     args = parser.parse_args(argv)
     if args.db and args.label:
         parser.error("--db and --label cannot be used together")
@@ -6134,6 +6233,10 @@ def main_tk(argv=None) -> int:
             root.destroy()
 
     root.protocol("WM_DELETE_WINDOW", on_close)
+    if getattr(args, "add_upc", None):
+        _code = normalize_code(str(args.add_upc))
+        if _code:
+            root.after(150, lambda c=_code: app.open_quick_add_for_upc(c))
     root.mainloop()
     return 0
 
