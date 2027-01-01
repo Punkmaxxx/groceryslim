@@ -120,6 +120,10 @@ as the clean `apps/spoilage-tracker/web/README.md`).
 Audit standalone any time: `python3 scripts/audit_clean.py` (exit 1 on any
 identifier, data file or secret).
 
+## Latest snapshot wave (2026-12-31)
+
+- **CoPOS sim/bridge fidelity wave (upstream only — stripped from slim):** upstream spoilage-tracker `c7b92e4` adds the CoPOS 4.4 reference screens, identical key commands (`F10`, `.v`, `.o`, `ON`, `13`/Controller, `.q`), 3.21 Daily Sales Movement export, 10.10 App↔CoPOS audit, and spoilage-expiry export; copos-sim `bc95d64` and copos-bridge `1675195` carry the desktop parity and expiry mapping. All `/co-pos/**`, `src/copos_*.js`, CoPOS tests/migrations and desktop CoPOS apps are stripped from this snapshot as designed, so slim code/assets are unchanged (shell remains `groceryslim-shell-v28`; slim tests: web **120/120**, barcode Tk **176/176**, barcode Qt **178/178**, spoilage Tk **74/74**, spoilage Qt **59/59**; upstream spoilage `c7b92e4`, barcode `c3689a8`, copos-bridge `1675195`, copos-sim `bc95d64`, pyside6-conversion `af2d492`).
+
 ## Latest snapshot wave (2026-12-30)
 
 - **Unknown-product handoff quick add (2026-12-30 — latest):** **Open Barcode Inventory** from the unknown-product dialog (`/inventory/?add=UPC` web, `--add-upc` desktop) now opens a minimal quick-add flow: a database dropdown starting at **Select database…** with **Add product** disabled until an aisle is chosen, a confirmation dialog, then a qty-0/no-details placeholder add that queues the online lookup, switches to the chosen database, and keeps the new row visible so you can see whether it was found automatically (no item edit dialog; requires `canCreateProducts` + `canWriteInventory` and a writable aisle). Slim shell `groceryslim-shell-v28`; slim tests: web **120/120**, barcode Tk **176/176**, barcode Qt **178/178**, spoilage Tk **74/74**, spoilage Qt **59/59**; upstream spoilage `bab950a`, barcode `c3689a8`, copos-bridge `b8be9d8`, copos-sim `3b6f8e0`, pyside6-conversion `af2d492`.
