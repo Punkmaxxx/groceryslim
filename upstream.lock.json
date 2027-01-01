@@ -1,11 +1,11 @@
 {
-  "generated_at": "2027-01-01T23:10:09+00:00",
+  "generated_at": "2027-01-01T23:24:55+00:00",
   "generated_by": "scripts/sync_from_upstream.py",
   "note": "Commit/dirty state of each upstream repo when the snapshots in apps/ were produced.",
   "snapshot_source": "head",
   "upstreams": {
     "barcode-inventory": {
-      "commit": "c3689a8985c60fce1d264afe5b6f0b24fbbc2018",
+      "commit": "fcc30997154f6cc904409888309e0b6052abf033",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
@@ -41,19 +41,15 @@
           {
             "index": 2,
             "count": 1
-          },
-          {
-            "index": 3,
-            "count": 3
           }
         ],
-        "total": 15
+        "total": 12
       },
       "source": "../barcode-inventory",
       "dest": "apps/barcode-inventory"
     },
     "spoilage-tracker": {
-      "commit": "2499eaf671d80f87f1bafcbf724e1105dae7c924",
+      "commit": "2ebd369b7e628c4551cb4d1da44e53eaea4f2b6a",
       "branch": "main",
       "dirty": false,
       "dirty_files": 0,
@@ -81,27 +77,27 @@
         "rule_hits": [
           {
             "index": 0,
-            "count": 4
+            "count": 21
           },
           {
             "index": 1,
-            "count": 21
-          },
-          {
-            "index": 2,
             "count": 2
           },
           {
-            "index": 3,
-            "count": 16
+            "index": 2,
+            "count": 17
           },
           {
-            "index": 4,
+            "index": 3,
             "count": 21
           },
           {
+            "index": 4,
+            "count": 2
+          },
+          {
             "index": 5,
-            "count": 14
+            "count": 2
           },
           {
             "index": 6,
@@ -125,15 +121,15 @@
           },
           {
             "index": 11,
-            "count": 2
+            "count": 1
           },
           {
             "index": 12,
-            "count": 2
+            "count": 1
           },
           {
             "index": 13,
-            "count": 1
+            "count": 6
           },
           {
             "index": 14,
@@ -141,7 +137,7 @@
           },
           {
             "index": 15,
-            "count": 6
+            "count": 1
           },
           {
             "index": 16,
@@ -154,17 +150,9 @@
           {
             "index": 18,
             "count": 1
-          },
-          {
-            "index": 19,
-            "count": 1
-          },
-          {
-            "index": 20,
-            "count": 1
           }
         ],
-        "total": 105
+        "total": 88
       },
       "source": "../spoilage-tracker",
       "dest": "apps/spoilage-tracker"
