@@ -294,12 +294,14 @@
     "web/src/count_reconcile.js",
     "web/src/price_sync.js",
     "web/src/mapping_registry.js",
+    "web/src/data_quality_inbox.js",
     "web/tests/copos*.test.mjs",
     "web/migrations/0010_copos.sql",
     "web/migrations/0012_drop_copos_from_main.sql",
     "web/tests/fixtures/copos-itemdb.xlsx",
     "web/migrations/0018_copos_amend_backups.sql",
     "web/migrations/0021_copos_daily_movement.sql",
-    "web/migrations/0025_mapping_registry.sql"
+    "web/migrations/0025_mapping_registry.sql",
+    "web/migrations/0026_data_quality_inbox.sql"
   ]
 }
