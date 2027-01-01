@@ -290,6 +290,7 @@
     "web/public/inventory/copos-populate.js",
     "web/public/inventory/copos-populate.css",
     "web/src/copos_*.js",
+    "web/src/sell_by_risk.js",
     "web/tests/copos*.test.mjs",
     "web/migrations/0010_copos.sql",
     "web/migrations/0012_drop_copos_from_main.sql",
