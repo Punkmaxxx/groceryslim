@@ -299,6 +299,7 @@
     "web/src/ops_ledger_core.js",
     "web/src/scenario_lab.js",
     "web/src/replenishment.js",
+    "web/src/analytics.js",
     "web/tests/copos*.test.mjs",
     "web/migrations/0010_copos.sql",
     "web/migrations/0012_drop_copos_from_main.sql",
