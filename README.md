@@ -122,7 +122,7 @@ identifier, data file or secret).
 
 ## Analytics Dashboard (2027-01-01 — latest, upstream only — CoPOS stripped)
 
-Upstream spoilage-tracker adds read-only `/api/analytics` and web bridge Analytics tab; copos-bridge adds desktop analytics engine, Qt/Tk tabs and CLI `analytics`. Slim excludes `web/src/analytics.js` (public CoPOS libs stripped; no migration). Tests upstream web **203/203**, bridge **95/95** + integration **1/1** + Qt **52/52**; slim web **120/120**; ad-block-safe bridge module rename to `business_metrics.js`; shell **`spoilage-tracker-shell-v97`**; audit OK + sync UP TO DATE; upstream lock updated (`spoilage-tracker 97ccbcc`, `copos-bridge c6d42a7`); shell **`spoilage-tracker-shell-v97`**. No production rows modified.
+Upstream spoilage-tracker adds read-only `/api/analytics` and web bridge Analytics tab; copos-bridge adds desktop analytics engine, Qt/Tk tabs and CLI `analytics`. Slim excludes `web/src/analytics.js` (public CoPOS libs stripped; no migration). Tests upstream web **203/203**, bridge **95/95** + integration **1/1** + Qt **52/52**; slim web **120/120**; ad-block-safe bridge hardening (`business_metrics.js`, default-visible login, boot guard, `/api/report-summary` alias); audit OK + sync UP TO DATE; upstream lock updated (`spoilage-tracker 42a7361`, `copos-bridge c6d42a7`); shell **`spoilage-tracker-shell-v99`**. No production rows modified.
 
 ## Full repo code audit (2027-01-01)
 
